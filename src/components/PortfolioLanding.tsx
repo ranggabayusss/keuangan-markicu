@@ -9,8 +9,6 @@ import {
   Smartphone,
   Sun,
   Moon,
-  KeyRound,
-  Users,
   CheckCircle2,
   Github,
   Code2,
@@ -64,6 +62,7 @@ interface PortfolioLandingProps {
   currentRole: UserRole;
   currentUserName: string;
   onEnterDemo: () => void;
+  onLoginAccount: () => void;
   onContinueToDashboard: () => void;
 }
 
@@ -168,6 +167,7 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
   currentRole,
   currentUserName,
   onEnterDemo,
+  onLoginAccount,
   onContinueToDashboard,
 }) => {
   return (
@@ -313,11 +313,11 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
                 onClick={onEnterDemo}
                 className="flex items-center gap-2 px-6 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-lg shadow-blue-600/25 cursor-pointer whitespace-nowrap"
               >
-                <span>Masuk ke Aplikasi Demo</span>
+                <span>Lihat Demo Aplikasi</span>
                 <ArrowRight className="w-4 h-4" />
               </motion.button>
 
-              {hasActiveSession && (
+              {hasActiveSession ? (
                 <motion.button
                   id="btn-hero-continue-dashboard"
                   type="button"
@@ -332,6 +332,19 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
                     Lanjutkan ke Dashboard ({currentRole === 'owner' ? 'Pemilik' : currentUserName})
                   </span>
                 </motion.button>
+              ) : (
+                <motion.button
+                  id="btn-hero-real-login"
+                  type="button"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={SPRING_CARD}
+                  onClick={onLoginAccount}
+                  className="flex items-center gap-2 px-5 py-3 rounded-full glass-card text-slate-700 dark:text-zinc-200 hover:text-blue-600 dark:hover:text-blue-400 text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Lock className="w-4 h-4" />
+                  <span>Masuk Akun</span>
+                </motion.button>
               )}
 
               <a
@@ -341,33 +354,6 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
                 <Layers className="w-4 h-4" />
                 <span>Pelajari Arsitektur</span>
               </a>
-            </div>
-
-            {/* Info Akses Demo Card */}
-            <div
-              id="demo-credentials-info"
-              className="glass-card rounded-2xl p-3.5 sm:p-4 max-w-xl space-y-2 border border-blue-200/70 dark:border-blue-900/50"
-            >
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-zinc-100">
-                <KeyRound className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
-                <span>Info Akses Demo (Siap Uji Coba Langsung)</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs tabular-nums-pro">
-                <div className="px-3 py-2 rounded-xl glass-subcard flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-1.5 text-slate-600 dark:text-zinc-300 font-medium">
-                    <Lock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                    <span>Pemilik:</span>
-                  </span>
-                  <span className="font-semibold text-slate-900 dark:text-white">PIN 1234</span>
-                </div>
-                <div className="px-3 py-2 rounded-xl glass-subcard flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-1.5 text-slate-600 dark:text-zinc-300 font-medium">
-                    <Users className="w-3.5 h-3.5 text-amber-500" />
-                    <span>Staf Shift:</span>
-                  </span>
-                  <span className="font-semibold text-slate-900 dark:text-white">PIN 2024 / 3030</span>
-                </div>
-              </div>
             </div>
           </motion.div>
 
@@ -781,7 +767,7 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
                 Siap Menjelajahi Aplikasi?
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400">
-                Masuk langsung menggunakan akun demo Pemilik atau Staf untuk menguji pencatatan pesanan, grafik arus kas, hingga ekspor dan pemulihan data lokal.
+                Jelajahi tampilan dashboard lengkap dengan data contoh (dummy), grafik arus kas, hingga simulasi pencatatan pesanan tanpa memerlukan login.
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-3">

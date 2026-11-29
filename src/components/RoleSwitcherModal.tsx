@@ -11,6 +11,7 @@ interface RoleSwitcherModalProps {
   onSwitchRole: (targetRole: UserRole) => void;
   ownerPin: string;
   onUpdateOwnerPin?: (newPin: string) => void;
+  isDemoMode?: boolean;
 }
 
 export function RoleSwitcherModal({
@@ -20,6 +21,7 @@ export function RoleSwitcherModal({
   onSwitchRole,
   ownerPin,
   onUpdateOwnerPin,
+  isDemoMode = false,
 }: RoleSwitcherModalProps) {
   const [pinInput, setPinInput] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -38,8 +40,16 @@ export function RoleSwitcherModal({
       return;
     }
 
+    if (isDemoMode) {
+      onSwitchRole('owner');
+      setPinInput('');
+      setError(null);
+      onClose();
+      return;
+    }
+
     if (pinInput !== ownerPin) {
-      setError(`PIN tidak sesuai. (PIN Utama: ${ownerPin})`);
+      setError('PIN tidak sesuai. Periksa kembali PIN Pemilik.');
       return;
     }
 
@@ -123,30 +133,46 @@ export function RoleSwitcherModal({
 
           {currentRole === 'staff' && (
             <div className="mt-3 pt-3 border-t border-slate-200/80 dark:border-zinc-800 space-y-2">
-              <label className="block text-[11px] font-bold uppercase text-slate-600 dark:text-zinc-300">
-                Masukkan PIN Pemilik untuk Membuka:
-              </label>
-              <div className="flex gap-2">
-                <input
-                  type="password"
-                  maxLength={8}
-                  placeholder="Masukkan PIN Pemilik..."
-                  value={pinInput}
-                  onChange={(e) => setPinInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleSelectRole('owner');
-                  }}
-                  className="flex-1 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 px-3 py-1.5 text-sm text-slate-900 dark:text-white font-medium tabular-nums-pro focus:outline-none focus:border-blue-500"
-                />
+              {isDemoMode ? (
                 <motion.button
-                  whileTap={{ scale: 0.95 }}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={SPRING_CARD}
                   type="button"
                   onClick={() => handleSelectRole('owner')}
-                  className="px-4 py-1.5 rounded-full bg-blue-600 text-white font-bold text-xs cursor-pointer"
+                  className="w-full py-2 px-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  Buka Akses
+                  <Unlock className="w-3.5 h-3.5" />
+                  <span>Beralih ke Tampilan Pemilik (Demo)</span>
                 </motion.button>
-              </div>
+              ) : (
+                <>
+                  <label className="block text-[11px] font-bold uppercase text-slate-600 dark:text-zinc-300">
+                    Masukkan PIN Pemilik untuk Membuka:
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="password"
+                      maxLength={8}
+                      placeholder="Masukkan PIN Pemilik..."
+                      value={pinInput}
+                      onChange={(e) => setPinInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') handleSelectRole('owner');
+                      }}
+                      className="flex-1 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 px-3 py-1.5 text-sm text-slate-900 dark:text-white font-medium tabular-nums-pro focus:outline-none focus:border-blue-500"
+                    />
+                    <motion.button
+                      whileTap={{ scale: 0.95 }}
+                      type="button"
+                      onClick={() => handleSelectRole('owner')}
+                      className="px-4 py-1.5 rounded-full bg-blue-600 text-white font-bold text-xs cursor-pointer"
+                    >
+                      Buka Akses
+                    </motion.button>
+                  </div>
+                </>
+              )}
             </div>
           )}
         </div>
@@ -194,7 +220,7 @@ export function RoleSwitcherModal({
         </div>
 
         {/* Owner PIN Update */}
-        {currentRole === 'owner' && (
+        {currentRole === 'owner' && !isDemoMode && onUpdateOwnerPin && (
           <div className="pt-2 border-t border-slate-200/80 dark:border-zinc-800">
             {!isChangingPin ? (
               <button

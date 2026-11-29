@@ -17,7 +17,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { UserRole } from '../types';
+import { UserRole, LocalBackupPayload } from '../types';
 import {
   createLocalBackupPayload,
   restoreLocalBackupPayload,
@@ -49,6 +49,14 @@ interface LocalBackupModalProps {
   prsCount: number;
   staffCount: number;
   onNotify: (message: string) => void;
+  isDemoMode?: boolean;
+  demoBackupPayload?: LocalBackupPayload;
+  onDemoRestore?: (payload: LocalBackupPayload, mode: 'replace' | 'merge') => {
+    orders: number;
+    biz: number;
+    prs: number;
+  };
+  onDemoReseed?: () => void;
 }
 
 export function LocalBackupModal({
@@ -61,6 +69,10 @@ export function LocalBackupModal({
   prsCount,
   staffCount,
   onNotify,
+  isDemoMode = false,
+  demoBackupPayload,
+  onDemoRestore,
+  onDemoReseed,
 }: LocalBackupModalProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [activeTab, setActiveTab] = useState<BackupModalTab>(initialTab);
@@ -90,13 +102,20 @@ export function LocalBackupModal({
     setIsProcessing(true);
     setStatusMessage(null);
     try {
-      const payload = await createLocalBackupPayload();
+      const payload =
+        isDemoMode && demoBackupPayload ? demoBackupPayload : await createLocalBackupPayload();
       downloadFullBackupJson(payload);
       setStatusMessage({
         type: 'success',
-        text: `Cadangan penuh berhasil diunduh (${payload.orders.length} pesanan, ${payload.kas_keluar.length} kas keluar, ${payload.jajan_keluar.length} uang jajan).`,
+        text: isDemoMode
+          ? `Simulasi cadangan data dummy diunduh (${payload.orders.length} pesanan, ${payload.kas_keluar.length} kas keluar, ${payload.jajan_keluar.length} uang jajan).`
+          : `Cadangan penuh berhasil diunduh (${payload.orders.length} pesanan, ${payload.kas_keluar.length} kas keluar, ${payload.jajan_keluar.length} uang jajan).`,
       });
-      onNotify('Cadangan IndexedDB lokal berhasil diunduh (.json)');
+      onNotify(
+        isDemoMode
+          ? 'Data dummy demo berhasil diunduh (.json)'
+          : 'Cadangan IndexedDB lokal berhasil diunduh (.json)'
+      );
     } catch (err) {
       setStatusMessage({
         type: 'error',
@@ -148,9 +167,14 @@ export function LocalBackupModal({
 
     try {
       const mode = isReplaceMode ? 'replace' : 'merge';
-      const counts = await restoreLocalBackupPayload(preview.payload, mode);
+      const counts =
+        isDemoMode && onDemoRestore
+          ? onDemoRestore(preview.payload, mode)
+          : await restoreLocalBackupPayload(preview.payload, mode);
       const modeLabel = isReplaceMode ? 'Pulihkan Penuh (Timpa Semua)' : 'Gabungkan Data';
-      const msg = `Impor selesai melalui mode ${modeLabel}: ${counts.orders} pesanan, ${counts.biz} kas keluar, ${counts.prs} uang jajan.`;
+      const msg = isDemoMode
+        ? `Simulasi impor demo (${modeLabel}): ${counts.orders} pesanan, ${counts.biz} kas keluar, ${counts.prs} uang jajan.`
+        : `Impor selesai melalui mode ${modeLabel}: ${counts.orders} pesanan, ${counts.biz} kas keluar, ${counts.prs} uang jajan.`;
       setStatusMessage({ type: 'success', text: msg });
       setPreview(null);
       setReplaceConfirmed(false);
@@ -177,6 +201,15 @@ export function LocalBackupModal({
     setIsProcessing(true);
     setStatusMessage(null);
     try {
+      if (isDemoMode && onDemoReseed) {
+        onDemoReseed();
+        setStatusMessage({
+          type: 'success',
+          text: 'Dataset dummy demo berhasil diatur ulang.',
+        });
+        onNotify('Dataset contoh demo dimuat ulang');
+        return;
+      }
       await reseedSampleDataToLocal();
       setStatusMessage({
         type: 'success',
