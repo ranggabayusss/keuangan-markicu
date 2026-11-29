@@ -42,16 +42,20 @@ const INSTAGRAM_POST_PREVIEWS = [
   {
     id: 'post-open',
     label: 'OPEN.',
-    tag: 'Status Operasional',
+    tag: 'Reels • Status Operasional',
     caption: 'Workshop siap menerima titipan cuci & perawatan sepatu.',
     accent: 'from-zinc-900 via-zinc-800 to-slate-900',
+    url: 'https://www.instagram.com/reel/DdHaYVDhDd8/',
+    ctaLabel: 'Lihat Reels di Instagram',
   },
   {
     id: 'post-unarchived',
     label: 'Unarchived.',
-    tag: 'Before / After',
+    tag: 'Postingan • Before / After',
     caption: 'Hasil perawatan pembersihan mendalam & penyegaran material.',
     accent: 'from-slate-800 via-zinc-800 to-stone-900',
+    url: 'https://www.instagram.com/p/Dcu7PGohKcy/',
+    ctaLabel: 'Lihat Postingan di Instagram',
   },
 ];
 
@@ -610,8 +614,9 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
                   {INSTAGRAM_POST_PREVIEWS.map((post) => (
                     <a
+                      id={`link-instagram-${post.id}`}
                       key={post.id}
-                      href={MARKICU_INSTAGRAM_URL}
+                      href={post.url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="group rounded-2xl overflow-hidden border border-slate-200/80 dark:border-zinc-800/80 bg-white/75 dark:bg-zinc-900/75 flex flex-col hover:border-blue-400/80 transition-colors"
@@ -632,7 +637,7 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
                       </div>
                       <div className="p-3.5 space-y-1">
                         <div className="font-display font-semibold text-xs text-slate-900 dark:text-white flex items-center justify-between gap-2">
-                          <span>Publikasi Instagram</span>
+                          <span>{post.ctaLabel}</span>
                           <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-blue-500" />
                         </div>
                         <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
