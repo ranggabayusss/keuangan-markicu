@@ -17,6 +17,7 @@ import { motion } from 'framer-motion';
 import { ActiveView, ThemeMode, UserRole } from '../types';
 import { SegmentedPillControl, SpringSwitch, SPRING_CARD } from './MotionPrimitives';
 import { BackupModalTab } from './LocalBackupModal';
+import { ShinyText, Magnet } from './reactbits';
 
 interface TerminalHeaderProps {
   activeView: ActiveView;
@@ -123,9 +124,9 @@ export function TerminalHeader({
                 <h1 className="font-display font-semibold text-[13px] sm:text-base text-slate-900 dark:text-white tracking-normal whitespace-nowrap">
                   Keuangan Markicu
                 </h1>
-                <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70 shrink-0 whitespace-nowrap">
+                <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200/80 dark:border-emerald-800/70 shrink-0 whitespace-nowrap">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>Mode Lokal &bull; Offline</span>
+                  <ShinyText variant="emerald">Mode Lokal &bull; Offline</ShinyText>
                 </span>
               </div>
               <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-zinc-400">
@@ -262,17 +263,19 @@ export function TerminalHeader({
                 size="sm"
               />
               {onOpenOrderModal && (
-                <motion.button
-                  id="btn-header-add-order"
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.96 }}
-                  transition={SPRING_CARD}
-                  onClick={onOpenOrderModal}
-                  className="hidden md:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm shadow-blue-600/25 cursor-pointer shrink-0 whitespace-nowrap"
-                >
-                  <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-                  <span>Tambah Pesanan</span>
-                </motion.button>
+                <Magnet strength={0.14} className="hidden md:inline-flex">
+                  <motion.button
+                    id="btn-header-add-order"
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.96 }}
+                    transition={SPRING_CARD}
+                    onClick={onOpenOrderModal}
+                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm shadow-blue-600/25 cursor-pointer shrink-0 whitespace-nowrap"
+                  >
+                    <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                    <span>Tambah Pesanan</span>
+                  </motion.button>
+                </Magnet>
               )}
             </>
           ) : (

@@ -49,12 +49,18 @@ import {
   buildBalanceSparkline,
 } from '../utils/chartHelpers';
 import {
-  AnimatedNumber,
   CircularGauge,
   SegmentedPillControl,
   SPRING_CARD,
 } from './MotionPrimitives';
 import { BackupModalTab } from './LocalBackupModal';
+import {
+  CountUp,
+  ShinyText,
+  SpotlightCard,
+  Magnet,
+  AnimatedListItem,
+} from './reactbits';
 
 interface ExecutiveDashboardProps {
   summary: FinancialSummary;
@@ -282,12 +288,13 @@ export function ExecutiveDashboard({
               <Sparkles className="w-3 h-3" />
               <span>RINGKASAN KEUANGAN</span>
             </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70">
-              <CheckCircle2 className="w-3 h-3" />
-              <span>Data Terverifikasi</span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/70">
+              <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+              <ShinyText variant="emerald">Data Terverifikasi</ShinyText>
             </span>
             <span className="text-xs font-medium text-slate-500 dark:text-zinc-400 tabular-nums-pro">
-              {revenues.length} Transaksi &bull; {summary.totalShoesRestored} Pasang
+              <CountUp to={revenues.length} duration={0.65} /> Transaksi &bull;{' '}
+              <CountUp to={summary.totalShoesRestored} duration={0.65} /> Pasang
             </span>
           </div>
           <h2 className="font-display font-semibold text-2xl sm:text-3xl text-slate-900 dark:text-white tracking-tight mt-1">
@@ -341,13 +348,16 @@ export function ExecutiveDashboard({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
         {/* KARTU 1: SALDO KAS MARKICU & TOTAL DANA AKTIF */}
         <motion.div
-          id="summary-card-balance"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, delay: 0.04 }}
           whileHover={{ y: -2 }}
-          className="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 relative overflow-hidden flex flex-col justify-between"
+          className="lg:col-span-5"
         >
+          <SpotlightCard
+            id="summary-card-balance"
+            className="glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between h-full"
+          >
           <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-blue-500/10 dark:bg-blue-500/15 blur-2xl pointer-events-none" />
 
           <div>
@@ -375,7 +385,7 @@ export function ExecutiveDashboard({
             <div className="mt-5 flex items-end justify-between gap-3">
               <div>
                 <div className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white tabular-nums-pro">
-                  <AnimatedNumber value={totalActiveBalance} formatter={(v) => formatRupiah(v)} />
+                  <CountUp to={totalActiveBalance} formatter={(v) => formatRupiah(v)} />
                 </div>
                 <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 tabular-nums-pro">
                   Kas Markicu + Saldo Uang Jajan (di luar HPP {formatRupiah(summary.availableModalHpp)})
@@ -415,7 +425,7 @@ export function ExecutiveDashboard({
                   <Building2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 </div>
                 <div className="font-display text-sm sm:text-base font-semibold tracking-tight text-slate-900 dark:text-white tabular-nums-pro mt-0.5">
-                  {formatRupiah(summary.activeBusinessFundBalance)}
+                  <CountUp to={summary.activeBusinessFundBalance} formatter={(v) => formatRupiah(v)} />
                 </div>
               </button>
 
@@ -429,24 +439,26 @@ export function ExecutiveDashboard({
                   <Coffee className="w-3.5 h-3.5 text-violet-500 shrink-0" />
                 </div>
                 <div className="font-display text-sm sm:text-base font-semibold tracking-tight text-slate-900 dark:text-white tabular-nums-pro mt-0.5">
-                  {formatRupiah(summary.activePersonalFundBalance)}
+                  <CountUp to={summary.activePersonalFundBalance} formatter={(v) => formatRupiah(v)} />
                 </div>
               </button>
             </div>
           </div>
 
           <div className="mt-5 pt-4 border-t border-slate-200/70 dark:border-zinc-800/80 flex flex-wrap items-center gap-2">
-            <motion.button
-              id="btn-balance-add-order"
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.96 }}
-              transition={SPRING_CARD}
-              onClick={onOpenOrderModal}
-              className="flex-1 min-w-[130px] flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-md shadow-blue-600/20 cursor-pointer whitespace-nowrap"
-            >
-              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-              <span>Tambah Pesanan</span>
-            </motion.button>
+            <Magnet strength={0.16} className="flex-1 min-w-[130px]">
+              <motion.button
+                id="btn-balance-add-order"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.96 }}
+                transition={SPRING_CARD}
+                onClick={onOpenOrderModal}
+                className="w-full flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-md shadow-blue-600/20 cursor-pointer whitespace-nowrap"
+              >
+                <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                <span>Tambah Pesanan</span>
+              </motion.button>
+            </Magnet>
 
             {onOpenExpenseModal && (
               <motion.button
@@ -474,17 +486,21 @@ export function ExecutiveDashboard({
               <span>Cadangkan</span>
             </motion.button>
           </div>
+          </SpotlightCard>
         </motion.div>
 
         {/* KARTU 2: TOTAL PEMASUKAN */}
         <motion.div
-          id="summary-card-income"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, delay: 0.08 }}
           whileHover={{ y: -2 }}
-          className="lg:col-span-4 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden"
+          className="lg:col-span-4"
         >
+          <SpotlightCard
+            id="summary-card-income"
+            className="glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between h-full"
+          >
           <div className="absolute -bottom-14 -right-14 w-40 h-40 rounded-full bg-emerald-500/10 blur-2xl pointer-events-none" />
 
           <div>
@@ -510,7 +526,7 @@ export function ExecutiveDashboard({
 
             <div className="mt-5">
               <div className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white tabular-nums-pro">
-                <AnimatedNumber value={summary.totalGrossRevenue} formatter={(v) => formatRupiah(v)} />
+                <CountUp to={summary.totalGrossRevenue} formatter={(v) => formatRupiah(v)} />
               </div>
               <div className="flex items-center gap-2 mt-1.5 text-xs">
                 <span className="text-slate-500 dark:text-zinc-400">Laba Bersih:</span>
@@ -567,17 +583,21 @@ export function ExecutiveDashboard({
             <span>Lihat Buku Pemasukan</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
+          </SpotlightCard>
         </motion.div>
 
         {/* KARTU 3: TOTAL PENGELUARAN */}
         <motion.div
-          id="summary-card-expenses"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, delay: 0.12 }}
           whileHover={{ y: -2 }}
-          className="lg:col-span-3 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between"
+          className="lg:col-span-3"
         >
+          <SpotlightCard
+            id="summary-card-expenses"
+            className="glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between h-full"
+          >
           <div>
             <div className="flex items-center justify-between">
               <div>
@@ -595,8 +615,8 @@ export function ExecutiveDashboard({
 
             <div className="mt-4">
               <div className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-rose-600 dark:text-rose-400 tabular-nums-pro">
-                <AnimatedNumber
-                  value={expenseCategories.totalCombinedExpenses}
+                <CountUp
+                  to={expenseCategories.totalCombinedExpenses}
                   formatter={(v) => formatRupiah(v)}
                 />
               </div>
@@ -644,6 +664,7 @@ export function ExecutiveDashboard({
             <span>Lihat Kas Keluar</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
+          </SpotlightCard>
         </motion.div>
       </div>
 
@@ -934,11 +955,9 @@ export function ExecutiveDashboard({
         ) : (
           <div className="divide-y divide-slate-200/70 dark:divide-zinc-800/70">
             {recentActivities.map((act, idx) => (
-              <motion.div
+              <AnimatedListItem
                 key={act.id}
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: idx * 0.04 }}
+                index={idx}
                 className="py-3 flex items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -997,7 +1016,7 @@ export function ExecutiveDashboard({
                     </span>
                   </div>
                 </div>
-              </motion.div>
+              </AnimatedListItem>
             ))}
           </div>
         )}

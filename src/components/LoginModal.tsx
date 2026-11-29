@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { SpringModal, SegmentedPillControl, SPRING_CARD } from './MotionPrimitives';
 import { motion } from 'framer-motion';
+import { DotGrid, ShinyText } from './reactbits';
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -202,19 +203,23 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         maxWidthClass="max-w-md"
       >
         {/* Header */}
-        <div className="relative px-5 py-4 border-b border-slate-200/80 dark:border-zinc-800/80">
+        <div className="relative px-5 py-4 border-b border-slate-200/80 dark:border-zinc-800/80 overflow-hidden">
+          <div className="pointer-events-none absolute inset-0 opacity-55">
+            <DotGrid gap={20} dotSize={1.1} proximity={110} className="w-full h-full" />
+          </div>
+
           {canDismiss && onClose && (
             <button
               type="button"
               onClick={onClose}
-              className="absolute top-4 right-4 p-2 rounded-full text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
+              className="relative z-10 absolute top-4 right-4 p-2 rounded-full text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
               aria-label="Tutup modal"
             >
               <X className="w-5 h-5" />
             </button>
           )}
 
-          <div className="flex items-center gap-3">
+          <div className="relative z-10 flex items-center gap-3">
             <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center font-display font-bold text-white text-base shadow-md shadow-blue-600/20">
               M
             </div>
@@ -223,8 +228,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 <span className="font-display font-bold text-base text-slate-900 dark:text-white">
                   Keuangan Markicu
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                  MODE LOKAL
+                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800">
+                  <ShinyText variant="emerald">MODE LOKAL</ShinyText>
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-zinc-400">

@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { PersonalExpense } from '../types';
 import { formatRupiah, formatDateIndo } from '../utils/formatters';
 import { SPRING_CARD } from './MotionPrimitives';
+import { Magnet, AnimatedTableRow, AnimatedListItem } from './reactbits';
 
 interface PersonalExpensesTableProps {
   expenses: PersonalExpense[];
@@ -82,17 +83,19 @@ export function PersonalExpensesTable({
             </motion.button>
           )}
 
-          <motion.button
-            id="btn-add-personal-expense"
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.96 }}
-            transition={SPRING_CARD}
-            onClick={onOpenAddModal}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold shadow-md shadow-violet-600/20 cursor-pointer whitespace-nowrap"
-          >
-            <Plus className="w-4 h-4 stroke-[2.5]" />
-            <span>Catat Jajan</span>
-          </motion.button>
+          <Magnet strength={0.16}>
+            <motion.button
+              id="btn-add-personal-expense"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
+              transition={SPRING_CARD}
+              onClick={onOpenAddModal}
+              className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold shadow-md shadow-violet-600/20 cursor-pointer whitespace-nowrap"
+            >
+              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <span>Catat Jajan</span>
+            </motion.button>
+          </Magnet>
         </div>
       </div>
 
@@ -176,8 +179,9 @@ export function PersonalExpensesTable({
                 </tr>
               ) : (
                 filteredExpenses.map((exp, idx) => (
-                  <tr
+                  <AnimatedTableRow
                     key={`prs-exp-row-${exp.id || idx}`}
+                    index={idx}
                     className="hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 transition-colors"
                   >
                     <td className="py-3 px-4 tabular-nums-pro">
@@ -220,7 +224,7 @@ export function PersonalExpensesTable({
                         </button>
                       </div>
                     </td>
-                  </tr>
+                  </AnimatedTableRow>
                 ))
               )}
             </tbody>
@@ -247,7 +251,7 @@ export function PersonalExpensesTable({
           </div>
         ) : (
           filteredExpenses.map((exp, idx) => (
-            <div key={`prs-exp-card-${exp.id || idx}`} className="glass-card rounded-3xl p-4 space-y-3">
+            <AnimatedListItem key={`prs-exp-card-${exp.id || idx}`} index={idx} className="glass-card rounded-3xl p-4 space-y-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="text-[10px] tabular-nums-pro text-slate-500 dark:text-zinc-400">
@@ -288,7 +292,7 @@ export function PersonalExpensesTable({
                   -{formatRupiah(exp.amount)}
                 </div>
               </div>
-            </div>
+            </AnimatedListItem>
           ))
         )}
       </div>

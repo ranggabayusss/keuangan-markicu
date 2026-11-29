@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { Fragment, useState, useMemo } from 'react';
 import {
   Search,
   Plus,
@@ -15,6 +15,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { RevenueOrder, PaymentMethod } from '../types';
 import { formatRupiah, formatDateIndo } from '../utils/formatters';
 import { SegmentedPillControl, SPRING_CARD } from './MotionPrimitives';
+import { Magnet, AnimatedTableRow, AnimatedListItem } from './reactbits';
 
 interface RevenueTableProps {
   orders: RevenueOrder[];
@@ -160,17 +161,19 @@ export function RevenueTable({
             </motion.button>
           )}
 
-          <motion.button
-            id="btn-add-order-table"
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.96 }}
-            transition={SPRING_CARD}
-            onClick={onOpenAddModal}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-md shadow-blue-600/20 cursor-pointer whitespace-nowrap"
-          >
-            <Plus className="w-4 h-4 stroke-[2.5]" />
-            <span>Tambah Pesanan</span>
-          </motion.button>
+          <Magnet strength={0.16}>
+            <motion.button
+              id="btn-add-order-table"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
+              transition={SPRING_CARD}
+              onClick={onOpenAddModal}
+              className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-md shadow-blue-600/20 cursor-pointer whitespace-nowrap"
+            >
+              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <span>Tambah Pesanan</span>
+            </motion.button>
+          </Magnet>
         </div>
       </div>
 
@@ -304,9 +307,9 @@ export function RevenueTable({
                   const isPaid = ord.paymentStatus === 'Paid';
                   const isExpanded = expandedRowId === ord.id;
                   return (
-                    <>
-                      <tr
-                        key={`rev-row-${ord.id || idx}`}
+                    <Fragment key={`rev-row-${ord.id || idx}`}>
+                      <AnimatedTableRow
+                        index={idx}
                         className="hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 transition-colors"
                       >
                         <td className="py-3 px-4">
@@ -422,7 +425,7 @@ export function RevenueTable({
                             </button>
                           </div>
                         </td>
-                      </tr>
+                      </AnimatedTableRow>
                       <AnimatePresence>
                         {isExpanded && (
                           <tr key={`rev-exp-${ord.id}`}>
@@ -452,7 +455,7 @@ export function RevenueTable({
                           </tr>
                         )}
                       </AnimatePresence>
-                    </>
+                    </Fragment>
                   );
                 })
               )}
@@ -490,7 +493,7 @@ export function RevenueTable({
           filteredOrders.map((ord, idx) => {
             const isPaid = ord.paymentStatus === 'Paid';
             return (
-              <div key={`rev-card-${ord.id || idx}`} className="glass-card rounded-3xl p-4 space-y-3">
+              <AnimatedListItem key={`rev-card-${ord.id || idx}`} index={idx} className="glass-card rounded-3xl p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="text-[11px] tabular-nums-pro text-slate-500 dark:text-zinc-400">
@@ -559,7 +562,7 @@ export function RevenueTable({
                     <span>{isPaid ? 'Lunas' : 'Menunggu'}</span>
                   </button>
                 </div>
-              </div>
+              </AnimatedListItem>
             );
           })
         )}

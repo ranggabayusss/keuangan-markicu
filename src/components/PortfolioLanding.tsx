@@ -24,7 +24,19 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { ThemeMode, UserRole } from '../types';
+import { formatRupiah } from '../utils/formatters';
 import { SpringSwitch, SPRING_CARD } from './MotionPrimitives';
+import {
+  DotGrid,
+  BlurText,
+  ShinyText,
+  CountUp,
+  SpotlightCard,
+  TiltedCard,
+  StarBorder,
+  Magnet,
+  AnimatedContent,
+} from './reactbits';
 
 export const GITHUB_PROFILE_URL = 'https://github.com/ranggabayusss';
 export const GITHUB_REPO_URL = 'https://github.com/ranggabayusss/keuangan-markicu';
@@ -266,7 +278,15 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
 
       <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 pt-8 sm:pt-12 pb-16 space-y-16 sm:space-y-24">
         {/* 2. Hero Section */}
-        <section id="ringkasan" className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <section
+          id="ringkasan"
+          className="scroll-mt-24 relative rounded-3xl p-1 sm:p-2 -m-1 sm:-m-2 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center"
+        >
+          {/* Ambient DotGrid Backdrop */}
+          <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-3xl opacity-80 [mask-image:radial-gradient(ellipse_at_center,black_55%,transparent_100%)]">
+            <DotGrid gap={24} dotSize={1.25} proximity={140} className="w-full h-full" />
+          </div>
+
           {/* Left Narrative & CTA */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -274,18 +294,23 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-7 space-y-6"
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50/90 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/70 text-blue-700 dark:text-blue-300 text-xs font-semibold">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Studi Kasus Portofolio &bull; Web Aplikasi Keuangan</span>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50/90 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/70 text-xs font-semibold">
+              <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+              <ShinyText>Studi Kasus Portofolio &bull; Web Aplikasi Keuangan</ShinyText>
             </div>
 
             <div className="space-y-4">
-              <h1 className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-slate-900 dark:text-white tracking-tight leading-[1.15]">
-                Manajemen Arus Kas Modern untuk Operasional{' '}
-                <span className="bg-gradient-to-r from-blue-600 to-emerald-500 bg-clip-text text-transparent">
-                  Perawatan Sepatu
-                </span>
-              </h1>
+              <BlurText
+                as="h1"
+                className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-slate-900 dark:text-white tracking-tight leading-[1.15]"
+                segments={[
+                  { text: 'Manajemen Arus Kas Modern untuk Operasional' },
+                  {
+                    text: 'Perawatan Sepatu',
+                    className: 'bg-gradient-to-r from-blue-600 to-emerald-500 bg-clip-text text-transparent',
+                  },
+                ]}
+              />
               <p className="text-sm sm:text-base text-slate-600 dark:text-zinc-300 leading-relaxed max-w-2xl">
                 <strong className="font-semibold text-slate-900 dark:text-white">Keuangan Markicu</strong> dirancang khusus untuk
                 operasional bisnis perawatan sepatu{' '}
@@ -308,18 +333,22 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
 
             {/* Hero CTA Row */}
             <div className="flex flex-wrap items-center gap-3">
-              <motion.button
-                id="btn-hero-try-demo"
-                type="button"
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.96 }}
-                transition={SPRING_CARD}
-                onClick={onEnterDemo}
-                className="flex items-center gap-2 px-6 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-lg shadow-blue-600/25 cursor-pointer whitespace-nowrap"
-              >
-                <span>Lihat Demo Aplikasi</span>
-                <ArrowRight className="w-4 h-4" />
-              </motion.button>
+              <Magnet strength={0.18}>
+                <StarBorder>
+                  <motion.button
+                    id="btn-hero-try-demo"
+                    type="button"
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.96 }}
+                    transition={SPRING_CARD}
+                    onClick={onEnterDemo}
+                    className="flex items-center gap-2 px-6 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-lg shadow-blue-600/25 cursor-pointer whitespace-nowrap"
+                  >
+                    <span>Lihat Demo Aplikasi</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </motion.button>
+                </StarBorder>
+              </Magnet>
 
               {hasActiveSession ? (
                 <motion.button
@@ -368,44 +397,49 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
             transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-5 relative"
           >
-            <motion.div
-              animate={{ y: [0, -6, 0] }}
-              transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-              className="glass-card rounded-3xl p-5 sm:p-6 space-y-4 relative"
-            >
-              {/* Preview Top Status Bar */}
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>100% Lokal &bull; IndexedDB</span>
-                </span>
-                <span className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">
-                  Pratinjau Antarmuka
-                </span>
-              </div>
-
-              {/* Balance Card Preview */}
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-blue-600 to-blue-700 text-white shadow-lg shadow-blue-600/20 space-y-3">
-                <div className="flex items-center justify-between text-xs text-blue-100">
-                  <span>Saldo Kas Markicu</span>
-                  <span className="px-2 py-0.5 rounded-full bg-white/15 font-semibold text-[10px]">
-                    Alokasi 50%
+            <TiltedCard maxTilt={6}>
+              <motion.div
+                animate={{ y: [0, -5, 0] }}
+                transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+                className="glass-card rounded-3xl p-5 sm:p-6 space-y-4 relative"
+              >
+                {/* Preview Top Status Bar */}
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200/80 dark:border-emerald-800/70">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <ShinyText variant="emerald">100% Lokal &bull; IndexedDB</ShinyText>
+                  </span>
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">
+                    Pratinjau Antarmuka
                   </span>
                 </div>
-                <div className="font-display text-2xl sm:text-3xl font-bold tracking-tight tabular-nums-pro">
-                  Rp 1.485.000
-                </div>
-                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/15 text-xs tabular-nums-pro">
-                  <div>
-                    <div className="text-blue-200 text-[10px] uppercase tracking-wider">Pemasukan</div>
-                    <div className="font-semibold text-emerald-300 mt-0.5">+Rp 2.450.000</div>
+
+                {/* Balance Card Preview */}
+                <div className="p-4 rounded-2xl bg-gradient-to-br from-blue-600 to-blue-700 text-white shadow-lg shadow-blue-600/20 space-y-3">
+                  <div className="flex items-center justify-between text-xs text-blue-100">
+                    <span>Saldo Kas Markicu</span>
+                    <span className="px-2 py-0.5 rounded-full bg-white/15 font-semibold text-[10px]">
+                      Alokasi 50%
+                    </span>
                   </div>
-                  <div>
-                    <div className="text-blue-200 text-[10px] uppercase tracking-wider">Pengeluaran</div>
-                    <div className="font-semibold text-rose-200 mt-0.5">-Rp 560.000</div>
+                  <div className="font-display text-2xl sm:text-3xl font-bold tracking-tight tabular-nums-pro">
+                    <CountUp to={1485000} formatter={(v) => formatRupiah(v)} />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/15 text-xs tabular-nums-pro">
+                    <div>
+                      <div className="text-blue-200 text-[10px] uppercase tracking-wider">Pemasukan</div>
+                      <div className="font-semibold text-emerald-300 mt-0.5">
+                        <CountUp to={2450000} formatter={(v) => `+${formatRupiah(v)}`} />
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-blue-200 text-[10px] uppercase tracking-wider">Pengeluaran</div>
+                      <div className="font-semibold text-rose-200 mt-0.5">
+                        <CountUp to={560000} formatter={(v) => `-${formatRupiah(v)}`} />
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
 
               {/* Mini Dual-Tone Cashflow Bars */}
               <div className="p-4 rounded-2xl glass-subcard space-y-3">
@@ -462,51 +496,48 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
                   <div className="font-semibold text-violet-600 dark:text-violet-400">50% Laba</div>
                 </div>
               </div>
-            </motion.div>
+              </motion.div>
+            </TiltedCard>
           </motion.div>
         </section>
 
         {/* 3. Sorotan Fitur Utama (Bento Grid — 5 Cards) */}
         <section id="fitur-utama" className="scroll-mt-24 space-y-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-              Sorotan Fitur Utama
+          <AnimatedContent>
+            <div className="space-y-2 max-w-2xl">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+                Sorotan Fitur Utama
+              </div>
+              <h2 className="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tracking-tight">
+                Dirancang untuk Kecepatan Kasir &amp; Ketelitian Pemilik
+              </h2>
+              <p className="text-sm text-slate-600 dark:text-zinc-400">
+                Lima pilar fungsional yang memastikan pencatatan operasional harian tetap akurat, aman, dan mudah diaudit.
+              </p>
             </div>
-            <h2 className="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tracking-tight">
-              Dirancang untuk Kecepatan Kasir &amp; Ketelitian Pemilik
-            </h2>
-            <p className="text-sm text-slate-600 dark:text-zinc-400">
-              Lima pilar fungsional yang memastikan pencatatan operasional harian tetap akurat, aman, dan mudah diaudit.
-            </p>
-          </div>
+          </AnimatedContent>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
             {FEATURE_CARDS.map((card, idx) => {
               const Icon = card.icon;
               return (
-                <motion.article
-                  key={card.id}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.35, delay: idx * 0.05 }}
-                  whileHover={{ y: -3 }}
-                  className={`${card.spanClass} glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4`}
-                >
-                  <div
-                    className={`w-11 h-11 rounded-2xl border flex items-center justify-center ${card.iconBg} ${card.iconColor}`}
-                  >
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <h3 className="font-display font-semibold text-base sm:text-lg text-slate-900 dark:text-white">
-                      {card.title}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
-                      {card.description}
-                    </p>
-                  </div>
-                </motion.article>
+                <AnimatedContent key={card.id} delay={idx * 0.05} className={card.spanClass}>
+                  <SpotlightCard className="glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 h-full">
+                    <div
+                      className={`w-11 h-11 rounded-2xl border flex items-center justify-center ${card.iconBg} ${card.iconColor}`}
+                    >
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <h3 className="font-display font-semibold text-base sm:text-lg text-slate-900 dark:text-white">
+                        {card.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
+                        {card.description}
+                      </p>
+                    </div>
+                  </SpotlightCard>
+                </AnimatedContent>
               );
             })}
           </div>
@@ -514,7 +545,8 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
 
         {/* 3B. Portofolio Brand Instagram: @markicu.shoes */}
         <section id="portofolio-markicu" className="scroll-mt-24 space-y-6">
-          <div className="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+          <AnimatedContent>
+            <SpotlightCard className="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="space-y-1.5 max-w-2xl">
                 <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
@@ -661,12 +693,14 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
                 </div>
               </div>
             </div>
-          </div>
+            </SpotlightCard>
+          </AnimatedContent>
         </section>
 
         {/* 4. Tech Stack & Keputusan Arsitektur */}
         <section id="arsitektur" className="scroll-mt-24 space-y-6">
-          <div className="glass-card rounded-3xl p-6 sm:p-8 space-y-8">
+          <AnimatedContent>
+            <div className="glass-card rounded-3xl p-6 sm:p-8 space-y-8">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
               <div className="space-y-2 max-w-2xl">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
@@ -711,12 +745,14 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
               ))}
             </div>
           </div>
+          </AnimatedContent>
         </section>
 
         {/* 5. Tentang Pembuat (Creator Profile Card) */}
         <section id="tentang-pembuat" className="scroll-mt-24 space-y-6">
-          <div className="glass-card rounded-3xl p-6 sm:p-8">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <AnimatedContent>
+            <SpotlightCard className="glass-card rounded-3xl p-6 sm:p-8">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
                 <div className="w-16 h-16 rounded-3xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center font-display font-bold text-xl text-white shadow-lg shadow-blue-600/20 shrink-0">
                   RB
@@ -761,35 +797,42 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
                 </a>
               </div>
             </div>
-          </div>
+            </SpotlightCard>
+          </AnimatedContent>
         </section>
 
         {/* 6. Final CTA Banner */}
         <section>
-          <div className="glass-card rounded-3xl p-6 sm:p-10 text-center space-y-5 relative overflow-hidden">
-            <div className="space-y-2 max-w-xl mx-auto">
-              <h2 className="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tracking-tight">
-                Siap Menjelajahi Aplikasi?
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400">
-                Jelajahi tampilan dashboard lengkap dengan data contoh (dummy), grafik arus kas, hingga simulasi pencatatan pesanan tanpa memerlukan login.
-              </p>
+          <AnimatedContent>
+            <div className="glass-card rounded-3xl p-6 sm:p-10 text-center space-y-5 relative overflow-hidden">
+              <div className="space-y-2 max-w-xl mx-auto">
+                <h2 className="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tracking-tight">
+                  Siap Menjelajahi Aplikasi?
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400">
+                  Jelajahi tampilan dashboard lengkap dengan data contoh (dummy), grafik arus kas, hingga simulasi pencatatan pesanan tanpa memerlukan login.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <Magnet strength={0.18}>
+                  <StarBorder>
+                    <motion.button
+                      id="btn-cta-open-app"
+                      type="button"
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.96 }}
+                      transition={SPRING_CARD}
+                      onClick={onEnterDemo}
+                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-lg shadow-blue-600/25 cursor-pointer whitespace-nowrap"
+                    >
+                      <span>Buka Keuangan Markicu</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </motion.button>
+                  </StarBorder>
+                </Magnet>
+              </div>
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <motion.button
-                id="btn-cta-open-app"
-                type="button"
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.96 }}
-                transition={SPRING_CARD}
-                onClick={onEnterDemo}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-lg shadow-blue-600/25 cursor-pointer whitespace-nowrap"
-              >
-                <span>Buka Keuangan Markicu</span>
-                <ArrowRight className="w-4 h-4" />
-              </motion.button>
-            </div>
-          </div>
+          </AnimatedContent>
         </section>
       </main>
 

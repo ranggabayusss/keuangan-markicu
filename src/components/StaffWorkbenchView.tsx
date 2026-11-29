@@ -15,6 +15,7 @@ import { RevenueOrder, PaymentMethod } from '../types';
 import { formatRupiah, formatDateIndo } from '../utils/formatters';
 import { SegmentedPillControl, SPRING_CARD } from './MotionPrimitives';
 import { BackupModalTab } from './LocalBackupModal';
+import { CountUp, Magnet, AnimatedTableRow, AnimatedListItem } from './reactbits';
 
 interface StaffWorkbenchViewProps {
   orders: RevenueOrder[];
@@ -110,17 +111,19 @@ export function StaffWorkbenchView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <motion.button
-            id="btn-staff-add-order"
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.96 }}
-            transition={SPRING_CARD}
-            onClick={onOpenAddModal}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-md shadow-blue-600/20 cursor-pointer whitespace-nowrap"
-          >
-            <Plus className="w-4 h-4 stroke-[2.5]" />
-            <span>Tambah Pesanan</span>
-          </motion.button>
+          <Magnet strength={0.16}>
+            <motion.button
+              id="btn-staff-add-order"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
+              transition={SPRING_CARD}
+              onClick={onOpenAddModal}
+              className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-md shadow-blue-600/20 cursor-pointer whitespace-nowrap"
+            >
+              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <span>Tambah Pesanan</span>
+            </motion.button>
+          </Magnet>
 
           {onOpenBackupModal && (
             <motion.button
@@ -168,7 +171,7 @@ export function StaffWorkbenchView({
             PESANAN TERCATAT
           </div>
           <div className="font-display text-xl font-semibold tracking-tight text-slate-900 dark:text-white tabular-nums-pro mt-0.5">
-            {basicMetrics.totalOrders} Transaksi
+            <CountUp to={basicMetrics.totalOrders} formatter={(v) => `${v} Transaksi`} />
           </div>
         </div>
         <div className="glass-card rounded-2xl p-4">
@@ -176,7 +179,7 @@ export function StaffWorkbenchView({
             SEPATU DIPROSES
           </div>
           <div className="font-display text-xl font-semibold tracking-tight text-blue-600 dark:text-blue-400 tabular-nums-pro mt-0.5">
-            {basicMetrics.totalShoes} Pasang
+            <CountUp to={basicMetrics.totalShoes} formatter={(v) => `${v} Pasang`} />
           </div>
         </div>
         <div className="col-span-2 sm:col-span-1 glass-card rounded-2xl p-4">
@@ -184,7 +187,7 @@ export function StaffWorkbenchView({
             TOTAL TERCATAT
           </div>
           <div className="font-display text-xl font-semibold tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums-pro mt-0.5">
-            {formatRupiah(basicMetrics.totalRevenue)}
+            <CountUp to={basicMetrics.totalRevenue} formatter={(v) => formatRupiah(v)} />
           </div>
         </div>
       </div>
@@ -241,8 +244,9 @@ export function StaffWorkbenchView({
               filteredOrders.map((ord, idx) => {
                 const isPaid = ord.paymentStatus === 'Paid';
                 return (
-                  <tr
+                  <AnimatedTableRow
                     key={`staff-ord-row-${ord.id || idx}`}
+                    index={idx}
                     className="hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 transition-colors"
                   >
                     <td className="py-3 px-4 font-semibold text-slate-900 dark:text-white tabular-nums-pro">
@@ -302,7 +306,7 @@ export function StaffWorkbenchView({
                         </button>
                       </td>
                     )}
-                  </tr>
+                  </AnimatedTableRow>
                 );
               })
             )}
@@ -327,7 +331,7 @@ export function StaffWorkbenchView({
         {filteredOrders.map((ord, idx) => {
           const isPaid = ord.paymentStatus === 'Paid';
           return (
-            <div key={`staff-ord-card-${ord.id || idx}`} className="glass-card rounded-3xl p-4 space-y-2.5">
+            <AnimatedListItem key={`staff-ord-card-${ord.id || idx}`} index={idx} className="glass-card rounded-3xl p-4 space-y-2.5">
               <div className="flex items-start justify-between">
                 <div>
                   <div className="text-[11px] text-slate-500 tabular-nums-pro">
@@ -357,7 +361,7 @@ export function StaffWorkbenchView({
                   <span>{isPaid ? 'Lunas (Terverifikasi)' : 'Verifikasi • Tandai Lunas'}</span>
                 </button>
               </div>
-            </div>
+            </AnimatedListItem>
           );
         })}
       </div>
