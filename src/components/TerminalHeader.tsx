@@ -106,10 +106,10 @@ export function TerminalHeader({
 
   return (
     <header className="sticky top-0 z-30 pt-safe px-3 sm:px-6 pt-2 sm:pt-3">
-      <div className="max-w-7xl mx-auto glass-card rounded-2xl sm:rounded-3xl px-3.5 sm:px-5 py-2.5 sm:py-3">
+      <div className="max-w-7xl mx-auto glass-card rounded-2xl sm:rounded-3xl px-3 sm:px-5 py-2.5 sm:py-3">
         {/* Baris 1: Merek di Kiri + Kontrol Utilitas di Kanan */}
         <div className="flex items-center justify-between gap-2 sm:gap-3">
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <motion.div
               whileHover={{ rotate: -4, scale: 1.05 }}
               transition={SPRING_CARD}
@@ -209,7 +209,7 @@ export function TerminalHeader({
               whileTap={{ scale: 0.96 }}
               transition={SPRING_CARD}
               onClick={onOpenRoleModal}
-              className={`flex items-center gap-1 sm:gap-1.5 pl-1 pr-2 sm:pr-2.5 py-1 rounded-full border text-xs font-semibold cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-1 sm:gap-1.5 p-1 sm:pr-2.5 rounded-full border text-xs font-semibold cursor-pointer whitespace-nowrap ${
                 currentRole === 'owner'
                   ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300'
                   : 'bg-amber-50 dark:bg-amber-950/60 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300'
@@ -224,9 +224,9 @@ export function TerminalHeader({
                 {initials}
               </span>
               {currentRole === 'owner' ? (
-                <Unlock className="w-3 h-3 shrink-0" />
+                <Unlock className="hidden sm:block w-3 h-3 shrink-0" />
               ) : (
-                <Lock className="w-3 h-3 shrink-0" />
+                <Lock className="hidden sm:block w-3 h-3 shrink-0" />
               )}
               <span className="hidden sm:inline text-[11px] font-semibold">
                 {currentRole === 'owner' ? 'Pemilik' : 'Staf'}
