@@ -27,6 +27,7 @@ import { DailyLogExportModal } from './components/DailyLogExportModal';
 import { LocalBackupModal, BackupModalTab } from './components/LocalBackupModal';
 import { LoginModal } from './components/LoginModal';
 import { StaffManagementModal } from './components/StaffManagementModal';
+import { PortfolioLanding } from './components/PortfolioLanding';
 import {
   LayoutDashboard,
   ReceiptText,
@@ -42,6 +43,7 @@ import {
   Unlock,
   LogOut,
   Users,
+  Sparkles,
 } from 'lucide-react';
 import {
   DEFAULT_RESERVE_TARGETS,
@@ -163,6 +165,16 @@ export default function App() {
     }
   });
 
+  const [showLanding, setShowLanding] = useState<boolean>(() => {
+    try {
+      const authed = localStorage.getItem(STORAGE_KEYS.AUTH) === 'true';
+      const enteredThisTab = sessionStorage.getItem('markicu_entered_app_v1') === 'true';
+      return !(authed && enteredThisTab);
+    } catch {
+      return true;
+    }
+  });
+
   const [isRoleModalOpen, setIsRoleModalOpen] = useState(false);
 
   useEffect(() => {
@@ -186,6 +198,7 @@ export default function App() {
     setCurrentUserName(userName);
     setIsAuthenticated(true);
     setIsLoginModalOpen(false);
+    setShowLanding(false);
 
     const sessionId =
       activeSessionId || `SES-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
@@ -196,6 +209,7 @@ export default function App() {
       localStorage.setItem(STORAGE_KEYS.ROLE, role);
       localStorage.setItem(STORAGE_KEYS.USER, userName);
       localStorage.setItem(STORAGE_KEYS.SESSION, sessionId);
+      sessionStorage.setItem('markicu_entered_app_v1', 'true');
     } catch {
       // ignore
     }
@@ -418,9 +432,59 @@ export default function App() {
     }
   };
 
+  const handleEnterDemoFromLanding = () => {
+    try {
+      sessionStorage.setItem('markicu_entered_app_v1', 'true');
+    } catch {
+      // ignore
+    }
+    setShowLanding(false);
+    setIsLoginModalOpen(true);
+  };
+
+  const handleContinueToDashboard = () => {
+    try {
+      sessionStorage.setItem('markicu_entered_app_v1', 'true');
+    } catch {
+      // ignore
+    }
+    setShowLanding(false);
+    setIsLoginModalOpen(false);
+  };
+
+  const handleBackToPortfolio = () => {
+    try {
+      sessionStorage.removeItem('markicu_entered_app_v1');
+    } catch {
+      // ignore
+    }
+    setIsLoginModalOpen(false);
+    setShowLanding(true);
+  };
+
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-[#F4F6FA] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 transition-colors duration-300">
+      <AnimatePresence mode="wait">
+        {showLanding ? (
+          <PortfolioLanding
+            key="view-portfolio-landing"
+            theme={theme}
+            onToggleTheme={setTheme}
+            hasActiveSession={isAuthenticated}
+            currentRole={currentRole}
+            currentUserName={currentUserName}
+            onEnterDemo={handleEnterDemoFromLanding}
+            onContinueToDashboard={handleContinueToDashboard}
+          />
+        ) : (
+          <motion.div
+            key="view-terminal-app"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="min-h-screen flex flex-col bg-[#F4F6FA] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 transition-colors duration-300"
+          >
         {/* Toast Alert */}
         <AnimatePresence>
           {toastMessage && (
@@ -739,6 +803,7 @@ export default function App() {
           onClose={() => {
             if (isAuthenticated) setIsLoginModalOpen(false);
           }}
+          onBackToPortfolio={handleBackToPortfolio}
           currentRole={currentRole}
           ownerPin={ownerPin}
           staffAccounts={staffAccounts}
@@ -864,10 +929,22 @@ export default function App() {
                   </button>
                 </>
               )}
+
+              <button
+                id="btn-footer-portfolio"
+                type="button"
+                onClick={handleBackToPortfolio}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 hover:text-blue-600 font-semibold text-[11px] cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                <span>Portofolio</span>
+              </button>
             </div>
           </div>
         </footer>
-      </div>
+      </motion.div>
+      )}
+      </AnimatePresence>
     </MotionConfig>
   );
 }

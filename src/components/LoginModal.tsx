@@ -20,6 +20,7 @@ import {
   Check,
   Copy,
   Info,
+  ArrowLeft,
 } from 'lucide-react';
 import { SpringModal, SegmentedPillControl, SPRING_CARD } from './MotionPrimitives';
 import { motion } from 'framer-motion';
@@ -28,6 +29,7 @@ interface LoginModalProps {
   isOpen: boolean;
   canDismiss?: boolean;
   onClose?: () => void;
+  onBackToPortfolio?: () => void;
   currentRole: UserRole;
   ownerPin: string;
   staffAccounts?: StaffAccount[];
@@ -39,6 +41,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   isOpen,
   canDismiss = false,
   onClose,
+  onBackToPortfolio,
   currentRole,
   ownerPin,
   staffAccounts = [],
@@ -444,12 +447,38 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             )}
           </form>
 
-          <div className="pt-3 border-t border-slate-200/70 dark:border-zinc-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-zinc-400">
-            <span className="flex items-center gap-1.5">
-              <HardDrive className="w-3.5 h-3.5 text-emerald-500" />
-              <span>Autentikasi Lokal IndexedDB</span>
-            </span>
-            <span>Mode Offline • Tanpa Cloud</span>
+          <div className="pt-3 border-t border-slate-200/70 dark:border-zinc-800 space-y-2.5">
+            {/* Info Akses Demo Ringkas */}
+            <div className="px-3 py-2 rounded-2xl glass-subcard text-[11px] flex items-center justify-between gap-2 tabular-nums-pro text-slate-600 dark:text-zinc-300">
+              <span className="font-semibold text-blue-600 dark:text-blue-400">Info Akses Demo:</span>
+              <span>
+                Pemilik <strong className="text-slate-900 dark:text-white">1234</strong> &bull; Staf{' '}
+                <strong className="text-slate-900 dark:text-white">2024 / 3030</strong>
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-zinc-400">
+              <span className="flex items-center gap-1.5">
+                <HardDrive className="w-3.5 h-3.5 text-emerald-500" />
+                <span>Autentikasi Lokal IndexedDB</span>
+              </span>
+              <span>Mode Offline • Tanpa Cloud</span>
+            </div>
+
+            {onBackToPortfolio && (
+              <button
+                id="btn-back-to-portfolio"
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  onBackToPortfolio();
+                }}
+                className="w-full py-2 px-3 rounded-full glass-subcard hover:border-blue-400 text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:text-blue-600 dark:hover:text-blue-400 flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Kembali ke Portofolio</span>
+              </button>
+            )}
           </div>
         </div>
       </SpringModal>
