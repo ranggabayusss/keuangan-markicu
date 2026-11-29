@@ -7,7 +7,6 @@ import {
   Lock,
   Unlock,
   HardDrive,
-  Upload,
   LogOut,
   Users,
   Sun,
@@ -89,19 +88,28 @@ export function TerminalHeader({
     },
   ];
 
-  const initials = (currentUser || (currentRole === 'owner' ? 'PM' : 'ST'))
-    .split(' ')
-    .map((p) => p[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+  const cleanedLetters = (currentUser || (currentRole === 'owner' ? 'PM' : 'ST'))
+    .replace(/\([^)]*\)/g, '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((p) => p.replace(/[^a-zA-Z0-9]/g, '')[0] || '')
+    .filter(Boolean)
+    .join('');
+
+  const initials = (cleanedLetters.length >= 2
+    ? cleanedLetters.slice(0, 2)
+    : currentRole === 'owner'
+    ? 'PM'
+    : 'ST'
+  ).toUpperCase();
 
   return (
     <header className="sticky top-0 z-30 pt-safe px-3 sm:px-6 pt-2 sm:pt-3">
       <div className="max-w-7xl mx-auto glass-card rounded-2xl sm:rounded-3xl px-3.5 sm:px-5 py-2.5 sm:py-3">
+        {/* Baris 1: Merek di Kiri + Kontrol Utilitas di Kanan */}
         <div className="flex items-center justify-between gap-2 sm:gap-3">
-          {/* Merek & Status Lokal */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             <motion.div
               whileHover={{ rotate: -4, scale: 1.05 }}
               transition={SPRING_CARD}
@@ -112,63 +120,30 @@ export function TerminalHeader({
 
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="font-display font-semibold text-[13px] sm:text-base text-slate-900 dark:text-white tracking-tight whitespace-nowrap">
+                <h1 className="font-display font-semibold text-[13px] sm:text-base text-slate-900 dark:text-white tracking-normal whitespace-nowrap">
                   Keuangan Markicu
                 </h1>
-                <span className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70 shrink-0 whitespace-nowrap">
+                <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70 shrink-0 whitespace-nowrap">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   <span>Mode Lokal &bull; Offline</span>
                 </span>
               </div>
               <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-zinc-400">
-                <span className="lg:hidden inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium shrink-0">
+                <span className="md:hidden inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium shrink-0">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   Mode Lokal
                 </span>
-                <span className="hidden lg:inline whitespace-nowrap">Perawatan Sepatu &amp; Arus Kas</span>
+                <span className="hidden md:inline whitespace-nowrap">Perawatan Sepatu &amp; Arus Kas</span>
                 {currentUser && (
                   <>
                     <span>&bull;</span>
-                    <span className="font-semibold text-slate-700 dark:text-zinc-200 truncate max-w-[140px]">
+                    <span className="font-semibold text-slate-700 dark:text-zinc-200 truncate max-w-[160px]">
                       {currentUser}
                     </span>
                   </>
                 )}
               </div>
             </div>
-          </div>
-
-          {/* Navigasi Tengah (Layar Sangat Lebar 2xl) */}
-          <div className="hidden 2xl:flex items-center shrink-0">
-            {currentRole === 'owner' ? (
-              <SegmentedPillControl
-                options={ownerNavOptions}
-                value={activeView}
-                onChange={onSelectView}
-                layoutId="headerMainNavPillDesktop"
-              />
-            ) : (
-              <div className="flex items-center gap-2">
-                <SegmentedPillControl
-                  options={staffNavOptions}
-                  value={activeView}
-                  onChange={onSelectView}
-                  layoutId="headerStaffNavPillDesktop"
-                />
-                {onOpenOrderModal && (
-                  <motion.button
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.96 }}
-                    transition={SPRING_CARD}
-                    onClick={onOpenOrderModal}
-                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm shadow-blue-600/25 cursor-pointer whitespace-nowrap"
-                  >
-                    <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-                    <span>Tambah Pesanan</span>
-                  </motion.button>
-                )}
-              </div>
-            )}
           </div>
 
           {/* Aksi Kanan */}
@@ -197,21 +172,6 @@ export function TerminalHeader({
               <HardDrive className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden md:inline">Cadangkan &amp; Impor</span>
             </motion.button>
-
-            {currentRole === 'owner' && (
-              <motion.button
-                id="btn-header-import-data"
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.96 }}
-                transition={SPRING_CARD}
-                onClick={() => onOpenBackupModal('import')}
-                className="hidden sm:flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200/90 dark:border-blue-800/80 text-blue-700 dark:text-blue-300 text-xs font-semibold cursor-pointer whitespace-nowrap"
-                title="Impor Cadangan (.json / .xlsx / .csv)"
-              >
-                <Upload className="w-3.5 h-3.5 shrink-0" />
-                <span className="hidden xl:inline">Impor Data</span>
-              </motion.button>
-            )}
 
             {onOpenExportModal && (
               <motion.button
@@ -281,7 +241,7 @@ export function TerminalHeader({
                 transition={SPRING_CARD}
                 onClick={onLogout}
                 className="p-1.5 sm:p-2 rounded-full bg-slate-100 dark:bg-zinc-800/80 border border-slate-200/80 dark:border-zinc-700 text-slate-500 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer transition-colors"
-                title="Keluar / Ganti Akun"
+                title="Keluar / Kembali"
                 aria-label="Keluar"
               >
                 <LogOut className="w-3.5 h-3.5" />
@@ -290,32 +250,50 @@ export function TerminalHeader({
           </div>
         </div>
 
-        {/* Navigasi Horizontal Tablet/Laptop (sm .. xl) */}
-        <div className="hidden sm:block 2xl:hidden mt-2.5 pt-2.5 border-t border-slate-200/70 dark:border-zinc-800/80 overflow-x-auto no-scrollbar">
+        {/* Baris 2: Tab Navigasi Rapi untuk Tablet & Desktop */}
+        <div className="hidden sm:flex items-center justify-between gap-3 mt-2.5 pt-2.5 border-t border-slate-200/70 dark:border-zinc-800/80 overflow-x-auto no-scrollbar">
           {currentRole === 'owner' ? (
-            <SegmentedPillControl
-              options={ownerNavOptions}
-              value={activeView}
-              onChange={onSelectView}
-              layoutId="headerMainNavPillMobile"
-              size="sm"
-            />
-          ) : (
-            <div className="flex items-center justify-between gap-2">
+            <>
               <SegmentedPillControl
-                options={staffNavOptions}
+                options={ownerNavOptions}
                 value={activeView}
                 onChange={onSelectView}
-                layoutId="headerStaffNavPillMobile"
+                layoutId="headerMainNavPill"
                 size="sm"
               />
               {onOpenOrderModal && (
                 <motion.button
+                  id="btn-header-add-order"
+                  whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.96 }}
+                  transition={SPRING_CARD}
                   onClick={onOpenOrderModal}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-blue-600 text-white text-xs font-semibold shrink-0 cursor-pointer whitespace-nowrap"
+                  className="hidden md:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm shadow-blue-600/25 cursor-pointer shrink-0 whitespace-nowrap"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                  <span>Tambah Pesanan</span>
+                </motion.button>
+              )}
+            </>
+          ) : (
+            <div className="flex items-center justify-between gap-2 w-full">
+              <SegmentedPillControl
+                options={staffNavOptions}
+                value={activeView}
+                onChange={onSelectView}
+                layoutId="headerStaffNavPill"
+                size="sm"
+              />
+              {onOpenOrderModal && (
+                <motion.button
+                  id="btn-header-add-order-staff"
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.96 }}
+                  transition={SPRING_CARD}
+                  onClick={onOpenOrderModal}
+                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm shadow-blue-600/25 cursor-pointer shrink-0 whitespace-nowrap"
+                >
+                  <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                   <span>Tambah Pesanan</span>
                 </motion.button>
               )}
