@@ -1018,12 +1018,6 @@ export default function App() {
               prs: payload.jajan_keluar.length,
             };
           }}
-          onDemoReseed={() => {
-            setDemoRevenues([...INITIAL_REVENUE_ORDERS]);
-            setDemoBizExpenses([...INITIAL_BUSINESS_EXPENSES]);
-            setDemoPrsExpenses([...INITIAL_PERSONAL_EXPENSES]);
-            setDemoReserveTargets([...DEFAULT_RESERVE_TARGETS]);
-          }}
         />
 
         <LoginModal

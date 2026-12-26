@@ -6,7 +6,6 @@ import {
   Upload,
   CheckCircle2,
   AlertCircle,
-  RefreshCw,
   Database,
   FileJson,
   FileSpreadsheet,
@@ -21,7 +20,6 @@ import { UserRole, LocalBackupPayload } from '../types';
 import {
   createLocalBackupPayload,
   restoreLocalBackupPayload,
-  reseedSampleDataToLocal,
 } from '../services/dbService';
 import {
   downloadFullBackupJson,
@@ -56,7 +54,6 @@ interface LocalBackupModalProps {
     biz: number;
     prs: number;
   };
-  onDemoReseed?: () => void;
 }
 
 export function LocalBackupModal({
@@ -72,7 +69,6 @@ export function LocalBackupModal({
   isDemoMode = false,
   demoBackupPayload,
   onDemoRestore,
-  onDemoReseed,
 }: LocalBackupModalProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [activeTab, setActiveTab] = useState<BackupModalTab>(initialTab);
@@ -194,36 +190,6 @@ export function LocalBackupModal({
     setIsDragging(false);
     const file = e.dataTransfer.files?.[0];
     if (file) void handleStageImportFile(file);
-  };
-
-  const handleReseedSamples = async () => {
-    if (role !== 'owner') return;
-    setIsProcessing(true);
-    setStatusMessage(null);
-    try {
-      if (isDemoMode && onDemoReseed) {
-        onDemoReseed();
-        setStatusMessage({
-          type: 'success',
-          text: 'Dataset dummy demo berhasil diatur ulang.',
-        });
-        onNotify('Dataset contoh demo dimuat ulang');
-        return;
-      }
-      await reseedSampleDataToLocal();
-      setStatusMessage({
-        type: 'success',
-        text: 'Dataset bawaan berhasil dipulihkan ke IndexedDB lokal.',
-      });
-      onNotify('Dataset contoh berhasil dimuat ulang ke IndexedDB');
-    } catch (err) {
-      setStatusMessage({
-        type: 'error',
-        text: err instanceof Error ? err.message : 'Gagal memuat ulang data contoh.',
-      });
-    } finally {
-      setIsProcessing(false);
-    }
   };
 
   const formatFileSize = (bytes: number) => {
@@ -390,22 +356,6 @@ export function LocalBackupModal({
                 </motion.button>
               </div>
 
-              {role === 'owner' && (
-                <div className="flex items-center justify-between gap-2 pt-1">
-                  <span className="text-xs text-slate-500 dark:text-zinc-400">
-                    Ingin menguji aplikasi dengan data contoh bawaan?
-                  </span>
-                  <button
-                    type="button"
-                    disabled={isProcessing}
-                    onClick={handleReseedSamples}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-xs font-semibold text-slate-700 dark:text-zinc-200 hover:bg-slate-200 dark:hover:bg-zinc-700 cursor-pointer shrink-0"
-                  >
-                    <RefreshCw className={`w-3.5 h-3.5 ${isProcessing ? 'animate-spin' : ''}`} />
-                    <span>Muat Data Contoh</span>
-                  </button>
-                </div>
-              )}
             </motion.div>
           ) : (
             <motion.div
@@ -472,7 +422,7 @@ export function LocalBackupModal({
                   <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl glass-subcard text-xs">
                     <span className="text-slate-600 dark:text-zinc-300 flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                      Ingin mencoba impor dengan file contoh yang aman?
+                      Perlu panduan struktur file impor?
                     </span>
                     <button
                       id="btn-download-sample-template"
@@ -481,7 +431,7 @@ export function LocalBackupModal({
                       className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 text-blue-600 dark:text-blue-400 font-semibold hover:bg-blue-50 dark:hover:bg-blue-950/40 cursor-pointer"
                     >
                       <Download className="w-3 h-3" />
-                      <span>Unduh Contoh Format</span>
+                      <span>Unduh Template Impor</span>
                     </button>
                   </div>
 
