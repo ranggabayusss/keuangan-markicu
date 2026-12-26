@@ -114,10 +114,7 @@ export function TerminalHeader({
             <motion.div
               whileHover={{ rotate: -4, scale: 1.05 }}
               transition={SPRING_CARD}
-              className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center font-display font-bold text-white text-xs sm:text-base shadow-md shadow-blue-600/20 shrink-0"
-            >
-              M
-            </motion.div>
+              className="markicu-logo w-9 h-9 sm:w-11 sm:h-11 rounded-xl" role="img" aria-label="Logo Markicu Shoe Cleaning" />
 
             <div className="min-w-0">
               <div className="flex items-center gap-2">

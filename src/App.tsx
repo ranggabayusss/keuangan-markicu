@@ -101,7 +101,7 @@ export default function App() {
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#09090B' : '#F4F6FA');
+      metaTheme.setAttribute('content', theme === 'dark' ? '#090909' : '#F4F4F4');
     }
     try {
       localStorage.setItem(STORAGE_KEYS.THEME, theme);
@@ -542,18 +542,6 @@ export default function App() {
     }
   };
 
-  const handleEnterDemoFromLanding = () => {
-    setDemoRole('owner');
-    setDemoRevenues([...INITIAL_REVENUE_ORDERS]);
-    setDemoBizExpenses([...INITIAL_BUSINESS_EXPENSES]);
-    setDemoPrsExpenses([...INITIAL_PERSONAL_EXPENSES]);
-    setDemoReserveTargets([...DEFAULT_RESERVE_TARGETS]);
-    setIsDemoMode(true);
-    setActiveView('dashboard');
-    setIsLoginModalOpen(false);
-    setShowLanding(false);
-  };
-
   const handleOpenAccountLoginFromLanding = () => {
     setIsDemoMode(false);
     try {
@@ -598,7 +586,6 @@ export default function App() {
             hasActiveSession={isAuthenticated}
             currentRole={currentRole}
             currentUserName={currentUserName}
-            onEnterDemo={handleEnterDemoFromLanding}
             onLoginAccount={handleOpenAccountLoginFromLanding}
             onContinueToDashboard={handleContinueToDashboard}
           />
@@ -609,7 +596,7 @@ export default function App() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="min-h-screen flex flex-col bg-[#F4F6FA] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 transition-colors duration-300"
+            className="min-h-screen flex flex-col bg-[#F4F4F4] dark:bg-[#090909] text-slate-900 dark:text-zinc-100 transition-colors duration-300"
           >
         {/* Toast Alert */}
         <AnimatePresence>

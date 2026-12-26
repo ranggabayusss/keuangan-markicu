@@ -220,9 +220,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           )}
 
           <div className="relative z-10 flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center font-display font-bold text-white text-base shadow-md shadow-blue-600/20">
-              M
-            </div>
+            <div className="markicu-logo w-12 h-12 rounded-xl" role="img" aria-label="Logo Markicu Shoe Cleaning" />
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-display font-bold text-base text-slate-900 dark:text-white">

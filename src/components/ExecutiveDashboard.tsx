@@ -91,6 +91,7 @@ export function ExecutiveDashboard({
   onOpenBackupModal,
   onOpenStaffModal,
 }: ExecutiveDashboardProps) {
+  const [touchChart] = useState(() => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches);
   const [timeRange, setTimeRange] = useState<ChartTimeRange>('ALL');
   const [aggregation, setAggregation] = useState<ChartAggregation>('daily');
   const [editingTargetId, setEditingTargetId] = useState<string | null>(null);
@@ -298,7 +299,7 @@ export function ExecutiveDashboard({
             </span>
           </div>
           <h2 className="font-display font-semibold text-2xl sm:text-3xl text-slate-900 dark:text-white tracking-tight mt-1">
-            Kesehatan Finansial &amp; Saldo Kas
+            Ringkasan Keuangan
           </h2>
         </div>
 
@@ -382,7 +383,7 @@ export function ExecutiveDashboard({
               </span>
             </div>
 
-            <div className="mt-5 flex items-end justify-between gap-3">
+            <div className="markicu-balance-hero mt-5 flex flex-wrap sm:flex-nowrap items-end justify-between gap-3">
               <div>
                 <div className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white tabular-nums-pro">
                   <CountUp to={totalActiveBalance} formatter={(v) => formatRupiah(v)} />
@@ -397,14 +398,14 @@ export function ExecutiveDashboard({
                   <AreaChart data={sparklineData}>
                     <defs>
                       <linearGradient id="balanceSparkGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#2563EB" stopOpacity={0.35} />
-                        <stop offset="95%" stopColor="#2563EB" stopOpacity={0} />
+                        <stop offset="5%" stopColor="#e5e5e5" stopOpacity={0.35} />
+                        <stop offset="95%" stopColor="#e5e5e5" stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <Area
                       type="monotone"
                       dataKey="balance"
-                      stroke="#2563EB"
+                      stroke="#e5e5e5"
                       strokeWidth={2.2}
                       fill="url(#balanceSparkGrad)"
                       isAnimationActive={true}
@@ -726,7 +727,8 @@ export function ExecutiveDashboard({
             </div>
           </div>
 
-          <div className="h-64 sm:h-72 w-full">
+          <div className="markicu-chart-legend mb-3 text-slate-600 dark:text-zinc-300"><span><i className="markicu-chart-income" />Pemasukan</span><span><i className="markicu-chart-expense" />Pengeluaran</span></div>
+          <div className="h-64 sm:h-72 w-full min-w-0">
             {cashflowData.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-slate-400 dark:text-zinc-500 text-xs space-y-2">
                 <p>Belum ada data arus kas untuk rentang waktu yang dipilih.</p>
@@ -742,37 +744,45 @@ export function ExecutiveDashboard({
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={cashflowData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }} barGap={4}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.2)" vertical={false} />
+                <BarChart data={cashflowData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barGap={4}>
+                  <defs>
+                    <pattern id="markicuExpensePattern" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+                      <rect width="7" height="7" fill="var(--markicu-chart-out)" />
+                      <path d="M 0 0 L 0 7" stroke="var(--markicu-chart-stripe)" strokeWidth="2" />
+                    </pattern>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--markicu-chart-grid)" vertical={false} />
                   <XAxis
                     dataKey="displayDate"
-                    tick={{ fill: '#64748b', fontSize: 11, fontFamily: 'Inter' }}
+                    tick={{ fill: 'var(--markicu-chart-tick)', fontSize: 12, fontFamily: 'Inter' }}
                     tickLine={false}
                     axisLine={false}
                     minTickGap={14}
                   />
                   <YAxis
-                    tick={{ fill: '#64748b', fontSize: 11, fontFamily: 'Inter' }}
+                    tick={{ fill: 'var(--markicu-chart-tick)', fontSize: 12, fontFamily: 'Inter' }}
                     tickFormatter={(val) => formatRupiah(val, false)}
                     tickLine={false}
                     axisLine={false}
                   />
                   <Tooltip
-                    cursor={{ fill: 'rgba(37, 99, 235, 0.06)', radius: 10 }}
+                    trigger={touchChart ? 'click' : 'hover'}
+                    cursor={{ fill: 'var(--markicu-chart-cursor)', radius: 10 }}
+                    wrapperStyle={{ zIndex: 20 }}
                     content={({ active, payload }) => {
                       if (!active || !payload || !payload.length) return null;
                       const pt = payload[0].payload;
                       return (
-                        <div className="glass-card rounded-2xl p-3 shadow-xl text-xs tabular-nums-pro space-y-1 min-w-[190px]">
+                        <div className="markicu-chart-tooltip rounded-2xl p-3 shadow-xl text-sm tabular-nums-pro space-y-1 min-w-[190px] border border-slate-200 dark:border-zinc-700">
                           <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                             {pt.periodLabel}
                           </div>
                           <div className="flex justify-between gap-4 text-emerald-600 dark:text-emerald-400 font-semibold">
-                            <span>Pemasukan:</span>
+                            <span><i className="markicu-chart-income inline-block w-2.5 h-2.5 rounded-sm mr-1" />Pemasukan:</span>
                             <span>+{formatRupiah(pt.income)}</span>
                           </div>
                           <div className="flex justify-between gap-4 text-rose-600 dark:text-rose-400 font-semibold">
-                            <span>Pengeluaran:</span>
+                            <span><i className="markicu-chart-expense inline-block w-2.5 h-2.5 rounded-sm mr-1" />Pengeluaran:</span>
                             <span>-{formatRupiah(pt.expense)}</span>
                           </div>
                           <div className="pt-1 border-t border-slate-200 dark:border-zinc-700 flex justify-between gap-4 text-slate-900 dark:text-white font-semibold">
@@ -786,14 +796,14 @@ export function ExecutiveDashboard({
                   <Bar
                     dataKey="income"
                     name="Pemasukan"
-                    fill="#10B981"
+                    fill="var(--markicu-chart-in)"
                     radius={[8, 8, 3, 3]}
                     maxBarSize={24}
                   />
                   <Bar
                     dataKey="expense"
                     name="Pengeluaran"
-                    fill="#EF4444"
+                    fill="url(#markicuExpensePattern)"
                     radius={[8, 8, 3, 3]}
                     maxBarSize={24}
                   />

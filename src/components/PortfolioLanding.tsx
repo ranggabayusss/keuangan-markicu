@@ -16,7 +16,6 @@ import {
   Layers,
   Lock,
   Sparkles,
-  TrendingUp,
   Instagram,
   ExternalLink,
   Camera,
@@ -24,15 +23,12 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { ThemeMode, UserRole } from '../types';
-import { formatRupiah } from '../utils/formatters';
 import { SpringSwitch, SPRING_CARD } from './MotionPrimitives';
 import {
   DotGrid,
   BlurText,
   ShinyText,
-  CountUp,
   SpotlightCard,
-  TiltedCard,
   StarBorder,
   Magnet,
   AnimatedContent,
@@ -77,7 +73,6 @@ interface PortfolioLandingProps {
   hasActiveSession: boolean;
   currentRole: UserRole;
   currentUserName: string;
-  onEnterDemo: () => void;
   onLoginAccount: () => void;
   onContinueToDashboard: () => void;
 }
@@ -167,14 +162,6 @@ const ARCHITECTURE_POINTS = [
   },
 ];
 
-const SHOWCASE_BARS = [
-  { label: 'Sen', income: 68, expense: 24 },
-  { label: 'Sel', income: 82, expense: 32 },
-  { label: 'Rab', income: 54, expense: 18 },
-  { label: 'Kam', income: 92, expense: 40 },
-  { label: 'Jum', income: 76, expense: 26 },
-  { label: 'Sab', income: 98, expense: 30 },
-];
 
 export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
   theme,
@@ -182,7 +169,6 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
   hasActiveSession,
   currentRole,
   currentUserName,
-  onEnterDemo,
   onLoginAccount,
   onContinueToDashboard,
 }) => {
@@ -192,7 +178,7 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-      className="min-h-screen flex flex-col bg-[#F4F6FA] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 transition-colors duration-300 relative overflow-x-clip"
+      className="min-h-screen flex flex-col bg-[#F4F4F4] dark:bg-[#090909] text-slate-900 dark:text-zinc-100 transition-colors duration-300 relative overflow-x-clip"
     >
       {/* Subtle Ambient Background Gradients */}
       <div
@@ -211,16 +197,13 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
             <motion.div
               whileHover={{ rotate: -4, scale: 1.05 }}
               transition={SPRING_CARD}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl sm:rounded-2xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center font-display font-bold text-white text-xs sm:text-sm shadow-md shadow-blue-600/20"
-            >
-              M
-            </motion.div>
+              className="markicu-logo w-10 h-10 sm:w-12 sm:h-12 rounded-xl" role="img" aria-label="Logo Markicu Shoe Cleaning" />
             <div className="leading-tight">
               <div className="font-display font-semibold text-[13px] sm:text-base text-slate-900 dark:text-white tracking-tight whitespace-nowrap">
                 Keuangan Markicu
               </div>
               <div className="hidden sm:block text-[11px] text-slate-500 dark:text-zinc-400 whitespace-nowrap">
-                Studi Kasus Portofolio
+                Perawatan sepatu &amp; arus kas
               </div>
             </div>
           </a>
@@ -261,15 +244,15 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
             />
 
             <motion.button
-              id="btn-nav-try-demo"
+              id="btn-nav-login"
               type="button"
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.96 }}
               transition={SPRING_CARD}
-              onClick={onEnterDemo}
+              onClick={hasActiveSession ? onContinueToDashboard : onLoginAccount}
               className="flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-md shadow-blue-600/20 cursor-pointer whitespace-nowrap"
             >
-              <span>Coba Demo</span>
+              <span>{hasActiveSession ? 'Dashboard' : 'Masuk Akun'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </motion.button>
           </div>
@@ -296,7 +279,7 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
           >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50/90 dark:bg-blue-950/60 border border-blue-200/80 dark:border-blue-800/70 text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-              <ShinyText>Studi Kasus Portofolio &bull; Web Aplikasi Keuangan</ShinyText>
+              <ShinyText>Markicu Financial Terminal</ShinyText>
             </div>
 
             <div className="space-y-4">
@@ -304,11 +287,7 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
                 as="h1"
                 className="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-slate-900 dark:text-white tracking-tight leading-[1.15]"
                 segments={[
-                  { text: 'Manajemen Arus Kas Modern untuk Operasional' },
-                  {
-                    text: 'Perawatan Sepatu',
-                    className: 'bg-gradient-to-r from-blue-600 to-emerald-500 bg-clip-text text-transparent',
-                  },
+                  { text: 'Manajemen arus kas untuk operasional Markicu.' },
                 ]}
               />
               <p className="text-sm sm:text-base text-slate-600 dark:text-zinc-300 leading-relaxed max-w-2xl">
@@ -333,23 +312,6 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
 
             {/* Hero CTA Row */}
             <div className="flex flex-wrap items-center gap-3">
-              <Magnet strength={0.18}>
-                <StarBorder>
-                  <motion.button
-                    id="btn-hero-try-demo"
-                    type="button"
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.96 }}
-                    transition={SPRING_CARD}
-                    onClick={onEnterDemo}
-                    className="flex items-center gap-2 px-6 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-lg shadow-blue-600/25 cursor-pointer whitespace-nowrap"
-                  >
-                    <span>Lihat Demo Aplikasi</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </motion.button>
-                </StarBorder>
-              </Magnet>
-
               {hasActiveSession ? (
                 <motion.button
                   id="btn-hero-continue-dashboard"
@@ -373,7 +335,7 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
                   whileTap={{ scale: 0.97 }}
                   transition={SPRING_CARD}
                   onClick={onLoginAccount}
-                  className="flex items-center gap-2 px-5 py-3 rounded-full glass-card text-slate-700 dark:text-zinc-200 hover:text-blue-600 dark:hover:text-blue-400 text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                  className="markicu-primary flex items-center gap-2 px-5 py-3 rounded-full text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <Lock className="w-4 h-4" />
                   <span>Masuk Akun</span>
@@ -390,114 +352,25 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
             </div>
           </motion.div>
 
-          {/* Right Animated Floating Frosted Preview */}
+          {/* Real login entry, not a dummy ledger. */}
           <motion.div
             initial={{ opacity: 0, y: 24, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.55, delay: 0.1 }}
             className="lg:col-span-5 relative"
           >
-            <TiltedCard maxTilt={6}>
-              <motion.div
-                animate={{ y: [0, -5, 0] }}
-                transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-                className="glass-card rounded-3xl p-5 sm:p-6 space-y-4 relative"
-              >
-                {/* Preview Top Status Bar */}
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200/80 dark:border-emerald-800/70">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <ShinyText variant="emerald">100% Lokal &bull; IndexedDB</ShinyText>
-                  </span>
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400">
-                    Pratinjau Antarmuka
-                  </span>
-                </div>
-
-                {/* Balance Card Preview */}
-                <div className="p-4 rounded-2xl bg-gradient-to-br from-blue-600 to-blue-700 text-white shadow-lg shadow-blue-600/20 space-y-3">
-                  <div className="flex items-center justify-between text-xs text-blue-100">
-                    <span>Saldo Kas Markicu</span>
-                    <span className="px-2 py-0.5 rounded-full bg-white/15 font-semibold text-[10px]">
-                      Alokasi 50%
-                    </span>
-                  </div>
-                  <div className="font-display text-2xl sm:text-3xl font-bold tracking-tight tabular-nums-pro">
-                    <CountUp to={1485000} formatter={(v) => formatRupiah(v)} />
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/15 text-xs tabular-nums-pro">
-                    <div>
-                      <div className="text-blue-200 text-[10px] uppercase tracking-wider">Pemasukan</div>
-                      <div className="font-semibold text-emerald-300 mt-0.5">
-                        <CountUp to={2450000} formatter={(v) => `+${formatRupiah(v)}`} />
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-blue-200 text-[10px] uppercase tracking-wider">Pengeluaran</div>
-                      <div className="font-semibold text-rose-200 mt-0.5">
-                        <CountUp to={560000} formatter={(v) => `-${formatRupiah(v)}`} />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-              {/* Mini Dual-Tone Cashflow Bars */}
-              <div className="p-4 rounded-2xl glass-subcard space-y-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-slate-800 dark:text-zinc-100 flex items-center gap-1.5">
-                    <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
-                    <span>Grafik Arus Kas Mingguan</span>
-                  </span>
-                  <div className="flex items-center gap-2.5 text-[10px] font-medium text-slate-500 dark:text-zinc-400">
-                    <span className="flex items-center gap-1">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                      Masuk
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <span className="w-2 h-2 rounded-full bg-rose-500" />
-                      Keluar
-                    </span>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-6 gap-2 items-end h-24 pt-2">
-                  {SHOWCASE_BARS.map((bar) => (
-                    <div key={bar.label} className="flex flex-col items-center gap-1.5 h-full justify-end">
-                      <div className="w-full flex items-end justify-center gap-1 h-16">
-                        <div
-                          className="w-2.5 rounded-t-full bg-emerald-500/90"
-                          style={{ height: `${bar.income}%` }}
-                        />
-                        <div
-                          className="w-2.5 rounded-t-full bg-rose-500/85"
-                          style={{ height: `${bar.expense}%` }}
-                        />
-                      </div>
-                      <span className="text-[10px] font-medium text-slate-500 dark:text-zinc-400">
-                        {bar.label}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+            <SpotlightCard className="glass-card rounded-3xl p-6 sm:p-8 text-center space-y-5">
+              <div className="markicu-logo markicu-logo-large" role="img" aria-label="Logo asli Markicu Shoe Cleaning" />
+              <div className="space-y-2">
+                <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">Ruang kerja Markicu</h2>
+                <p className="text-sm text-slate-600 dark:text-zinc-300">Kelola pesanan dan keuangan. Masuk sebagai pemilik atau staf.</p>
               </div>
-
-              {/* Quick Split Pill Footer */}
-              <div className="grid grid-cols-3 gap-2 text-center text-[11px] tabular-nums-pro">
-                <div className="p-2 rounded-xl glass-subcard">
-                  <div className="text-slate-500 dark:text-zinc-400 text-[10px]">Modal HPP</div>
-                  <div className="font-semibold text-amber-600 dark:text-amber-400">Rp 5.000/psg</div>
-                </div>
-                <div className="p-2 rounded-xl glass-subcard">
-                  <div className="text-slate-500 dark:text-zinc-400 text-[10px]">Kas Bisnis</div>
-                  <div className="font-semibold text-emerald-600 dark:text-emerald-400">50% Laba</div>
-                </div>
-                <div className="p-2 rounded-xl glass-subcard">
-                  <div className="text-slate-500 dark:text-zinc-400 text-[10px]">Uang Jajan</div>
-                  <div className="font-semibold text-violet-600 dark:text-violet-400">50% Laba</div>
-                </div>
-              </div>
-              </motion.div>
-            </TiltedCard>
+              <button type="button" onClick={hasActiveSession ? onContinueToDashboard : onLoginAccount}
+                className="markicu-primary w-full rounded-full px-5 py-3 font-semibold cursor-pointer">
+                {hasActiveSession ? 'Lanjutkan ke Dashboard' : 'Masuk ke Akun'}
+              </button>
+              <p className="text-sm text-slate-500 dark:text-zinc-400">Penyimpanan lokal di perangkat</p>
+            </SpotlightCard>
           </motion.div>
         </section>
 
@@ -807,10 +680,10 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
             <div className="glass-card rounded-3xl p-6 sm:p-10 text-center space-y-5 relative overflow-hidden">
               <div className="space-y-2 max-w-xl mx-auto">
                 <h2 className="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tracking-tight">
-                  Siap Menjelajahi Aplikasi?
+                  Siap Mencatat Pesanan?
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400">
-                  Jelajahi tampilan dashboard lengkap dengan data contoh (dummy), grafik arus kas, hingga simulasi pencatatan pesanan tanpa memerlukan login.
+                  Masuk ke ruang kerja Markicu untuk mencatat pesanan, memantau arus kas, dan mengelola pengeluaran.
                 </p>
               </div>
               <div className="flex flex-wrap items-center justify-center gap-3">
@@ -822,10 +695,10 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.96 }}
                       transition={SPRING_CARD}
-                      onClick={onEnterDemo}
+                      onClick={hasActiveSession ? onContinueToDashboard : onLoginAccount}
                       className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-lg shadow-blue-600/25 cursor-pointer whitespace-nowrap"
                     >
-                      <span>Buka Keuangan Markicu</span>
+                      <span>{hasActiveSession ? 'Lanjutkan ke Dashboard' : 'Masuk Akun'}</span>
                       <ArrowRight className="w-4 h-4" />
                     </motion.button>
                   </StarBorder>
