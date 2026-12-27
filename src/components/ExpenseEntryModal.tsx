@@ -74,8 +74,10 @@ export function ExpenseEntryModal({
 
   const numericAmount = rawAmount.trim() ? parseInt(rawAmount.replace(/[^0-9]/g, ''), 10) || 0 : 0;
   const categories: ExpenseCategory[] = ['Tools', 'Chemicals', 'Marketing', 'Misc'];
+  // The current ledger balance already includes the original expense.
+  const originalAmount = existingExpenseToEdit?.amount ?? 0;
   const projectedBalance =
-    expenseType === 'business' ? businessBalance - numericAmount : personalBalance - numericAmount;
+    (expenseType === 'business' ? businessBalance : personalBalance) + originalAmount - numericAmount;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -116,7 +118,7 @@ export function ExpenseEntryModal({
         }
       }
     } else {
-      const id = `EXP-${expenseType === 'business' ? 'B' : 'P'}-${Date.now().toString().slice(-4)}`;
+      const id = `EXP-${expenseType === 'business' ? 'B' : 'P'}-${crypto.randomUUID()}`;
       if (expenseType === 'business') {
         onSubmitBusinessExpense({
           id,
@@ -166,6 +168,12 @@ export function ExpenseEntryModal({
           <label className="block text-[11px] font-bold text-slate-600 dark:text-zinc-400 mb-2 uppercase">
             Sumber Dana
           </label>
+          {isEditing ? (
+            <div className="rounded-2xl glass-subcard px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-white">
+              {expenseType === 'business' ? 'Kas Markicu' : 'Uang Jajan'}
+              <p className="mt-1 text-xs font-normal text-slate-600 dark:text-zinc-300">Sumber dana tidak dapat dipindahkan saat mengedit transaksi.</p>
+            </div>
+          ) : (
           <SegmentedPillControl
             layoutId="expenseModalTypePill"
             value={expenseType}
@@ -184,6 +192,7 @@ export function ExpenseEntryModal({
               },
             ]}
           />
+          )}
         </div>
 
         {error && (

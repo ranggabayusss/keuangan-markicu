@@ -8,35 +8,9 @@ import {
   ReserveTarget,
   LocalBackupPayload,
 } from '../types';
-import {
-  INITIAL_REVENUE_ORDERS,
-  INITIAL_BUSINESS_EXPENSES,
-  INITIAL_PERSONAL_EXPENSES,
-} from '../data/initialData';
 import { calculateRevenueTotal } from '../utils/formatters';
 
 const SEEDED_FLAG_KEY = 'markicu_indexeddb_seeded_v1';
-
-const DEFAULT_STAFF_ACCOUNTS: StaffAccount[] = [
-  {
-    id: 'STF-01-RIAN',
-    name: 'Rian Saputra',
-    shiftRole: 'Shift Pagi (Workshop)',
-    accessPin: '2024',
-    status: 'active',
-    createdAt: '2026-09-01T08:00:00.000Z',
-    notes: 'Teknisi utama perawatan sepatu',
-  },
-  {
-    id: 'STF-02-BUDI',
-    name: 'Budi Pratama',
-    shiftRole: 'Shift Sore (Penutupan)',
-    accessPin: '3030',
-    status: 'active',
-    createdAt: '2026-09-01T09:00:00.000Z',
-    notes: 'Finishing & pemeriksaan kualitas',
-  },
-];
 
 export const DEFAULT_RESERVE_TARGETS: ReserveTarget[] = [
   {
@@ -168,8 +142,8 @@ function normalizeOrder(raw: Partial<RevenueOrder> & { numberOfShoes?: number; n
 let initPromise: Promise<void> | null = null;
 
 /**
- * Ensures IndexedDB is open and seeded on first launch.
- * Checks legacy localStorage keys first before seeding initialData.ts.
+ * Opens IndexedDB and initializes a new empty workspace.
+ * Preserves existing data and imports legacy localStorage once.
  */
 export function ensureInitialized(): Promise<void> {
   if (initPromise) return initPromise;
@@ -185,25 +159,18 @@ export function ensureInitialized(): Promise<void> {
       }
     })();
 
-    const [ordersCount, bizCount, prsCount, staffCount, targetCount] = await Promise.all([
+    const [ordersCount, bizCount, prsCount, targetCount] = await Promise.all([
       localDb.orders.count(),
       localDb.kas_keluar.count(),
       localDb.jajan_keluar.count(),
-      localDb.staff_accounts.count(),
       localDb.reserve_targets.count(),
     ]);
-
-    if (staffCount === 0) {
-      await localDb.staff_accounts.bulkPut(DEFAULT_STAFF_ACCOUNTS);
-    }
 
     if (targetCount === 0) {
       await localDb.reserve_targets.bulkPut(DEFAULT_RESERVE_TARGETS);
     }
 
     if (!alreadySeeded && ordersCount === 0 && bizCount === 0 && prsCount === 0) {
-      let seededFromLegacy = false;
-
       try {
         const legacyOrders = JSON.parse(localStorage.getItem('markicu_revenue_v1') || '[]');
         const legacyBiz = JSON.parse(localStorage.getItem('markicu_biz_exp_v1') || '[]');
@@ -211,26 +178,15 @@ export function ensureInitialized(): Promise<void> {
 
         if (Array.isArray(legacyOrders) && legacyOrders.length > 0) {
           await localDb.orders.bulkPut(legacyOrders.map(normalizeOrder));
-          seededFromLegacy = true;
         }
         if (Array.isArray(legacyBiz) && legacyBiz.length > 0) {
           await localDb.kas_keluar.bulkPut(legacyBiz);
-          seededFromLegacy = true;
         }
         if (Array.isArray(legacyPrs) && legacyPrs.length > 0) {
           await localDb.jajan_keluar.bulkPut(legacyPrs);
-          seededFromLegacy = true;
         }
       } catch {
-        // Ignore malformed legacy storage and fall back to initialData
-      }
-
-      if (!seededFromLegacy) {
-        await localDb.transaction('rw', [localDb.orders, localDb.kas_keluar, localDb.jajan_keluar], async () => {
-          await localDb.orders.bulkPut(INITIAL_REVENUE_ORDERS);
-          await localDb.kas_keluar.bulkPut(INITIAL_BUSINESS_EXPENSES);
-          await localDb.jajan_keluar.bulkPut(INITIAL_PERSONAL_EXPENSES);
-        });
+        // Ignore malformed legacy storage; new workspaces start empty.
       }
 
       try {
@@ -477,26 +433,6 @@ export const clearAllLedgerDataFromLocal = async (): Promise<{
 
   notifyTopic('all');
   return { orders, biz, prs };
-};
-
-export const reseedSampleDataToLocal = async (): Promise<void> => {
-  await ensureInitialized();
-  await localDb.transaction(
-    'rw',
-    [localDb.orders, localDb.kas_keluar, localDb.jajan_keluar, localDb.reserve_targets],
-    async () => {
-      await localDb.orders.bulkPut(INITIAL_REVENUE_ORDERS);
-      await localDb.kas_keluar.bulkPut(INITIAL_BUSINESS_EXPENSES);
-      await localDb.jajan_keluar.bulkPut(INITIAL_PERSONAL_EXPENSES);
-      await localDb.reserve_targets.bulkPut(DEFAULT_RESERVE_TARGETS);
-    }
-  );
-  try {
-    localStorage.setItem(SEEDED_FLAG_KEY, 'true');
-  } catch {
-    // ignore
-  }
-  notifyTopic('all');
 };
 
 export const createLocalBackupPayload = async (): Promise<LocalBackupPayload> => {

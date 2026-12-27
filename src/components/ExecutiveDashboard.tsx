@@ -11,8 +11,6 @@ import {
   Users,
   Wallet,
   Sparkles,
-  Check,
-  Edit3,
   Package,
   Wrench,
   FlaskConical,
@@ -21,7 +19,7 @@ import {
   Upload,
   CheckCircle2,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -49,7 +47,6 @@ import {
   buildBalanceSparkline,
 } from '../utils/chartHelpers';
 import {
-  CircularGauge,
   SegmentedPillControl,
   SPRING_CARD,
 } from './MotionPrimitives';
@@ -82,8 +79,6 @@ export function ExecutiveDashboard({
   revenues,
   businessExpenses,
   personalExpenses,
-  reserveTargets,
-  onSaveReserveTarget,
   onOpenOrderModal,
   onOpenExpenseModal,
   onNavigate,
@@ -91,10 +86,9 @@ export function ExecutiveDashboard({
   onOpenBackupModal,
   onOpenStaffModal,
 }: ExecutiveDashboardProps) {
+  const [touchChart] = useState(() => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches);
   const [timeRange, setTimeRange] = useState<ChartTimeRange>('ALL');
   const [aggregation, setAggregation] = useState<ChartAggregation>('daily');
-  const [editingTargetId, setEditingTargetId] = useState<string | null>(null);
-  const [targetDraftValue, setTargetDraftValue] = useState<string>('');
 
   const handleTimeRangeChange = (range: ChartTimeRange) => {
     setTimeRange(range);
@@ -197,25 +191,6 @@ export function ExecutiveDashboard({
     return { items, totalCombinedExpenses };
   }, [businessExpenses, summary.totalBusinessExpenses, summary.totalPersonalExpenses]);
 
-  const reserveCards = useMemo(() => {
-    return reserveTargets.map((target) => {
-      let currentAmount = 0;
-      if (target.id === 'kas_reserve') {
-        currentAmount = Math.max(0, summary.activeBusinessFundBalance);
-      } else if (target.id === 'hpp_buffer') {
-        currentAmount = Math.max(0, summary.availableModalHpp);
-      } else {
-        currentAmount = Math.max(0, summary.activePersonalFundBalance);
-      }
-      const pct = target.targetAmount > 0 ? Math.min(100, (currentAmount / target.targetAmount) * 100) : 0;
-      return {
-        ...target,
-        currentAmount,
-        pct,
-      };
-    });
-  }, [reserveTargets, summary]);
-
   const formatMethodLabel = (method: string) => {
     if (method === 'Cash') return 'Tunai';
     if (method === 'Bank Transfer') return 'Transfer Bank';
@@ -265,14 +240,6 @@ export function ExecutiveDashboard({
       .slice(0, 6);
   }, [revenues, businessExpenses, personalExpenses]);
 
-  const handleSaveTarget = async (target: ReserveTarget) => {
-    const num = parseInt(targetDraftValue.replace(/[^0-9]/g, ''), 10);
-    if (!isNaN(num) && num > 0) {
-      await onSaveReserveTarget({ ...target, targetAmount: num });
-    }
-    setEditingTargetId(null);
-  };
-
   return (
     <div className="space-y-5 pb-12">
       {/* Header Ringkasan & Aksi Cepat */}
@@ -298,7 +265,7 @@ export function ExecutiveDashboard({
             </span>
           </div>
           <h2 className="font-display font-semibold text-2xl sm:text-3xl text-slate-900 dark:text-white tracking-tight mt-1">
-            Kesehatan Finansial &amp; Saldo Kas
+            Ringkasan Keuangan
           </h2>
         </div>
 
@@ -382,7 +349,7 @@ export function ExecutiveDashboard({
               </span>
             </div>
 
-            <div className="mt-5 flex items-end justify-between gap-3">
+            <div className="markicu-balance-hero mt-5 flex flex-wrap sm:flex-nowrap items-end justify-between gap-3">
               <div>
                 <div className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white tabular-nums-pro">
                   <CountUp to={totalActiveBalance} formatter={(v) => formatRupiah(v)} />
@@ -397,14 +364,14 @@ export function ExecutiveDashboard({
                   <AreaChart data={sparklineData}>
                     <defs>
                       <linearGradient id="balanceSparkGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#2563EB" stopOpacity={0.35} />
-                        <stop offset="95%" stopColor="#2563EB" stopOpacity={0} />
+                        <stop offset="5%" stopColor="#e5e5e5" stopOpacity={0.35} />
+                        <stop offset="95%" stopColor="#e5e5e5" stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <Area
                       type="monotone"
                       dataKey="balance"
-                      stroke="#2563EB"
+                      stroke="#e5e5e5"
                       strokeWidth={2.2}
                       fill="url(#balanceSparkGrad)"
                       isAnimationActive={true}
@@ -668,7 +635,7 @@ export function ExecutiveDashboard({
         </motion.div>
       </div>
 
-      {/* BARIS KEDUA: KARTU 4 (Grafik Arus Kas) + KARTU 5 (Progres Target Dana) */}
+      {/* BARIS KEDUA: GRAFIK ARUS KAS */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
         {/* KARTU 4: GRAFIK ARUS KAS */}
         <motion.div
@@ -676,7 +643,7 @@ export function ExecutiveDashboard({
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, delay: 0.16 }}
-          className="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 flex flex-col"
+          className="lg:col-span-12 min-w-0 glass-card rounded-3xl p-5 sm:p-6 flex flex-col"
         >
           <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-200/70 dark:border-zinc-800/80">
             <div>
@@ -726,7 +693,8 @@ export function ExecutiveDashboard({
             </div>
           </div>
 
-          <div className="h-64 sm:h-72 w-full">
+          <div className="markicu-chart-legend mb-3 text-slate-600 dark:text-zinc-300"><span><i className="markicu-chart-income" />Pemasukan</span><span><i className="markicu-chart-expense" />Pengeluaran</span></div>
+          <div className="h-64 sm:h-72 w-full min-w-0">
             {cashflowData.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-slate-400 dark:text-zinc-500 text-xs space-y-2">
                 <p>Belum ada data arus kas untuk rentang waktu yang dipilih.</p>
@@ -742,37 +710,45 @@ export function ExecutiveDashboard({
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={cashflowData} margin={{ top: 8, right: 8, left: -12, bottom: 0 }} barGap={4}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.2)" vertical={false} />
+                <BarChart data={cashflowData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barGap={4}>
+                  <defs>
+                    <pattern id="markicuExpensePattern" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+                      <rect width="7" height="7" fill="var(--markicu-chart-out)" />
+                      <path d="M 0 0 L 0 7" stroke="var(--markicu-chart-stripe)" strokeWidth="2" />
+                    </pattern>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--markicu-chart-grid)" vertical={false} />
                   <XAxis
                     dataKey="displayDate"
-                    tick={{ fill: '#64748b', fontSize: 11, fontFamily: 'Inter' }}
+                    tick={{ fill: 'var(--markicu-chart-tick)', fontSize: 12, fontFamily: 'Inter' }}
                     tickLine={false}
                     axisLine={false}
                     minTickGap={14}
                   />
                   <YAxis
-                    tick={{ fill: '#64748b', fontSize: 11, fontFamily: 'Inter' }}
+                    tick={{ fill: 'var(--markicu-chart-tick)', fontSize: 12, fontFamily: 'Inter' }}
                     tickFormatter={(val) => formatRupiah(val, false)}
                     tickLine={false}
                     axisLine={false}
                   />
                   <Tooltip
-                    cursor={{ fill: 'rgba(37, 99, 235, 0.06)', radius: 10 }}
+                    trigger={touchChart ? 'click' : 'hover'}
+                    cursor={{ fill: 'var(--markicu-chart-cursor)', radius: 10 }}
+                    wrapperStyle={{ zIndex: 20 }}
                     content={({ active, payload }) => {
                       if (!active || !payload || !payload.length) return null;
                       const pt = payload[0].payload;
                       return (
-                        <div className="glass-card rounded-2xl p-3 shadow-xl text-xs tabular-nums-pro space-y-1 min-w-[190px]">
+                        <div className="markicu-chart-tooltip rounded-2xl p-3 shadow-xl text-sm tabular-nums-pro space-y-1 min-w-[190px] border border-slate-200 dark:border-zinc-700">
                           <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                             {pt.periodLabel}
                           </div>
                           <div className="flex justify-between gap-4 text-emerald-600 dark:text-emerald-400 font-semibold">
-                            <span>Pemasukan:</span>
+                            <span><i className="markicu-chart-income inline-block w-2.5 h-2.5 rounded-sm mr-1" />Pemasukan:</span>
                             <span>+{formatRupiah(pt.income)}</span>
                           </div>
                           <div className="flex justify-between gap-4 text-rose-600 dark:text-rose-400 font-semibold">
-                            <span>Pengeluaran:</span>
+                            <span><i className="markicu-chart-expense inline-block w-2.5 h-2.5 rounded-sm mr-1" />Pengeluaran:</span>
                             <span>-{formatRupiah(pt.expense)}</span>
                           </div>
                           <div className="pt-1 border-t border-slate-200 dark:border-zinc-700 flex justify-between gap-4 text-slate-900 dark:text-white font-semibold">
@@ -786,14 +762,14 @@ export function ExecutiveDashboard({
                   <Bar
                     dataKey="income"
                     name="Pemasukan"
-                    fill="#10B981"
+                    fill="var(--markicu-chart-in)"
                     radius={[8, 8, 3, 3]}
                     maxBarSize={24}
                   />
                   <Bar
                     dataKey="expense"
                     name="Pengeluaran"
-                    fill="#EF4444"
+                    fill="url(#markicuExpensePattern)"
                     radius={[8, 8, 3, 3]}
                     maxBarSize={24}
                   />
@@ -803,130 +779,6 @@ export function ExecutiveDashboard({
           </div>
         </motion.div>
 
-        {/* KARTU 5: TARGET DANA & CADANGAN */}
-        <motion.div
-          id="card-reserve-gauges"
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, delay: 0.2 }}
-          className="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between"
-        >
-          <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-200/70 dark:border-zinc-800/80">
-            <div>
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                TARGET DANA &amp; CADANGAN
-              </span>
-              <h3 className="font-display font-semibold tracking-tight text-lg text-slate-900 dark:text-white">
-                Progres Target Dana
-              </h3>
-            </div>
-            <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300">
-              Lokal
-            </span>
-          </div>
-
-          <div className="space-y-3.5">
-            {reserveCards.map((item) => {
-              const isEditing = editingTargetId === item.id;
-              return (
-                <div
-                  key={item.id}
-                  className="p-3.5 rounded-2xl glass-subcard flex items-center gap-3.5 transition-all"
-                >
-                  <CircularGauge percentage={item.pct} size={70} strokeWidth={6} accent={item.accent} />
-
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2">
-                      <h4 className="font-semibold text-sm text-slate-900 dark:text-white truncate">
-                        {item.label}
-                      </h4>
-                      {!isEditing ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingTargetId(item.id);
-                            setTargetDraftValue(String(item.targetAmount));
-                          }}
-                          className="p-1 rounded-full text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-slate-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                          title="Ubah nominal target"
-                          aria-label={`Ubah target ${item.label}`}
-                        >
-                          <Edit3 className="w-3.5 h-3.5" />
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => handleSaveTarget(item)}
-                          className="p-1 rounded-full bg-emerald-500 text-white cursor-pointer"
-                          title="Simpan target"
-                          aria-label="Simpan target"
-                        >
-                          <Check className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
-
-                    <p className="text-[11px] text-slate-500 dark:text-zinc-400 truncate">
-                      {item.subtitle}
-                    </p>
-
-                    <AnimatePresence mode="wait">
-                      {isEditing ? (
-                        <motion.div
-                          key="edit"
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          exit={{ opacity: 0, height: 0 }}
-                          className="mt-2 flex items-center gap-1.5"
-                        >
-                          <input
-                            type="text"
-                            inputMode="numeric"
-                            value={targetDraftValue}
-                            onChange={(e) => setTargetDraftValue(e.target.value.replace(/[^0-9]/g, ''))}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') handleSaveTarget(item);
-                              if (e.key === 'Escape') setEditingTargetId(null);
-                            }}
-                            className="w-full px-2.5 py-1 rounded-xl bg-white dark:bg-zinc-900 border border-blue-400 text-xs font-semibold tabular-nums-pro text-slate-900 dark:text-white focus:outline-none"
-                            autoFocus
-                          />
-                        </motion.div>
-                      ) : (
-                        <motion.div key="view" className="mt-2 space-y-1">
-                          <div className="flex items-center justify-between text-[11px] tabular-nums-pro">
-                            <span className="font-semibold text-slate-900 dark:text-white">
-                              {formatRupiah(item.currentAmount)}
-                            </span>
-                            <span className="text-slate-500 dark:text-zinc-400">
-                              / {formatRupiah(item.targetAmount)}
-                            </span>
-                          </div>
-                          <div className="h-1.5 w-full rounded-full bg-slate-200/80 dark:bg-zinc-800 overflow-hidden">
-                            <motion.div
-                              initial={{ width: 0 }}
-                              animate={{ width: `${item.pct}%` }}
-                              transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-                              className={`h-full rounded-full ${
-                                item.accent === 'blue'
-                                  ? 'bg-blue-600'
-                                  : item.accent === 'amber'
-                                  ? 'bg-amber-500'
-                                  : item.accent === 'violet'
-                                  ? 'bg-violet-500'
-                                  : 'bg-emerald-500'
-                              }`}
-                            />
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </motion.div>
       </div>
 
       {/* ARUS AKTIVITAS TERBARU */}
