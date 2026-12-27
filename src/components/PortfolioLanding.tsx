@@ -97,7 +97,7 @@ const FEATURE_CARDS = [
     iconBg: 'bg-blue-50 dark:bg-blue-950/60 border-blue-200/80 dark:border-blue-800/70',
     title: 'Ringkasan Eksekutif & Grafik Arus Kas',
     description:
-      'Pemantauan saldo kas, pemasukan, pengeluaran, dan progres target dana secara real-time.',
+      'Pemantauan saldo kas, pemasukan, dan pengeluaran secara real-time.',
   },
   {
     id: 'role-access',
@@ -259,7 +259,7 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
         </div>
       </header>
 
-      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 pt-8 sm:pt-12 pb-16 space-y-16 sm:space-y-24">
+      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 pt-8 sm:pt-12 pb-16 flex flex-col gap-12 sm:gap-20">
         {/* 2. Hero Section */}
         <section
           id="ringkasan"
@@ -375,7 +375,7 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
         </section>
 
         {/* 3. Sorotan Fitur Utama (Bento Grid — 5 Cards) */}
-        <section id="fitur-utama" className="scroll-mt-24 space-y-6">
+        <section id="fitur-utama" className="scroll-mt-24 flex flex-col gap-6 pt-2 sm:pt-4">
           <AnimatedContent>
             <div className="space-y-2 max-w-2xl">
               <div className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
