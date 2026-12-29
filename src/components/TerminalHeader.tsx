@@ -35,6 +35,7 @@ interface TerminalHeaderProps {
   onOpenBackupModal: (tab?: BackupModalTab) => void;
   onOpenStaffModal?: () => void;
   onLogout?: () => void;
+  cloudMode?: boolean;
 }
 
 export function TerminalHeader({
@@ -53,6 +54,7 @@ export function TerminalHeader({
   onOpenBackupModal,
   onOpenStaffModal,
   onLogout,
+  cloudMode=false,
 }: TerminalHeaderProps) {
   const ownerNavOptions = [
     {
@@ -123,13 +125,13 @@ export function TerminalHeader({
                 </h1>
                 <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200/80 dark:border-emerald-800/70 shrink-0 whitespace-nowrap">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <ShinyText variant="emerald">Mode Lokal &bull; Offline</ShinyText>
+                  <ShinyText variant="emerald">{cloudMode ? 'Cloud Sync · Preview' : 'Mode Lokal · Offline'}</ShinyText>
                 </span>
               </div>
               <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-zinc-400">
                 <span className="md:hidden inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium shrink-0">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  Mode Lokal
+                  {cloudMode ? 'Cloud Sync' : 'Mode Lokal'}
                 </span>
                 <span className="hidden md:inline whitespace-nowrap">Perawatan Sepatu &amp; Arus Kas</span>
                 {currentUser && (

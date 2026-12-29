@@ -66,6 +66,7 @@ interface ExecutiveDashboardProps {
   personalExpenses: PersonalExpense[];
   reserveTargets: ReserveTarget[];
   onSaveReserveTarget: (target: ReserveTarget) => Promise<void>;
+  cloudMode?: boolean;
   onOpenOrderModal: () => void;
   onOpenExpenseModal?: (type?: 'business' | 'personal') => void;
   onNavigate: (view: ActiveView) => void;
@@ -85,6 +86,7 @@ export function ExecutiveDashboard({
   onOpenExportModal,
   onOpenBackupModal,
   onOpenStaffModal,
+  cloudMode=false,
 }: ExecutiveDashboardProps) {
   const [touchChart] = useState(() => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches);
   const [timeRange, setTimeRange] = useState<ChartTimeRange>('ALL');
@@ -796,7 +798,7 @@ export function ExecutiveDashboard({
             </h3>
           </div>
           <span className="text-xs font-medium text-slate-500 dark:text-zinc-400">
-            Tersimpan di IndexedDB
+            {cloudMode ? 'Tersimpan di Cloud' : 'Tersimpan di IndexedDB'}
           </span>
         </div>
 

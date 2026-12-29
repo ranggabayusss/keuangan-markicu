@@ -1,4 +1,5 @@
 import Dexie, { Table } from 'dexie';
+import {cloudActive, cloudItems, cleanItem, refreshCloud, saveCloudItem, deleteCloudItem, importCloud} from './cloudService';
 import {
   RevenueOrder,
   BusinessExpense,
@@ -121,6 +122,7 @@ function normalizeOrder(raw: Partial<RevenueOrder> & { numberOfShoes?: number; n
     typeof raw.personalFund === 'number' && !isNaN(raw.personalFund) ? raw.personalFund : netProfit - businessFund;
 
   return {
+    ...(raw.cloudRevision !== undefined ? { cloudRevision: raw.cloudRevision } : {}),
     id: String(raw.id || `ORD-${Date.now()}`).trim(),
     date: raw.date || new Date().toISOString().split('T')[0],
     clientName: raw.clientName || 'Pelanggan',
@@ -145,6 +147,8 @@ let initPromise: Promise<void> | null = null;
  * Opens IndexedDB and initializes a new empty workspace.
  * Preserves existing data and imports legacy localStorage once.
  */
+export function refreshLedgerSubscribers() { notifyTopic('all'); }
+
 export function ensureInitialized(): Promise<void> {
   if (initPromise) return initPromise;
 
@@ -209,9 +213,10 @@ function createReactiveSubscription<T>(
 
   const runFetch = async () => {
     try {
-      await ensureInitialized();
+      const wasCloud=cloudActive();
+      if (!wasCloud) await ensureInitialized();
       const result = await fetcher();
-      if (active) callback(result);
+      if (active && wasCloud===cloudActive()) callback(result);
     } catch (err) {
       console.error(`[IndexedDB] Error reading ${topic}:`, err);
     }
@@ -234,7 +239,7 @@ export const subscribeToOrders = (callback: (data: RevenueOrder[]) => void) =>
   createReactiveSubscription(
     'orders',
     async () => {
-      const rows = await localDb.orders.toArray();
+      const rows = cloudActive() ? cloudItems<RevenueOrder>('orders') : await localDb.orders.toArray();
       return rows
         .map(normalizeOrder)
         .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
@@ -246,10 +251,11 @@ export const subscribeToBusinessExpenses = (callback: (data: BusinessExpense[]) 
   createReactiveSubscription(
     'kas_keluar',
     async () => {
-      const rows = await localDb.kas_keluar.toArray();
+      const rows = cloudActive() ? cloudItems<BusinessExpense>('kas_keluar') : await localDb.kas_keluar.toArray();
       return rows
         .map((d) => ({
           id: String(d.id).trim(),
+          ...(d.cloudRevision !== undefined ? {cloudRevision:d.cloudRevision} : {}),
           date: d.date || new Date().toISOString().split('T')[0],
           itemDescription: d.itemDescription || '',
           category: d.category || 'Chemicals',
@@ -264,10 +270,11 @@ export const subscribeToPersonalExpenses = (callback: (data: PersonalExpense[]) 
   createReactiveSubscription(
     'jajan_keluar',
     async () => {
-      const rows = await localDb.jajan_keluar.toArray();
+      const rows = cloudActive() ? cloudItems<PersonalExpense>('jajan_keluar') : await localDb.jajan_keluar.toArray();
       return rows
         .map((d) => ({
           id: String(d.id).trim(),
+          ...(d.cloudRevision !== undefined ? {cloudRevision:d.cloudRevision} : {}),
           date: d.date || new Date().toISOString().split('T')[0],
           itemDescription: d.itemDescription || '',
           amount: Number(d.amount) || 0,
@@ -291,6 +298,7 @@ export const subscribeToStaffAccounts = (callback: (accounts: StaffAccount[]) =>
   createReactiveSubscription(
     'staff_accounts',
     async () => {
+      if (cloudActive()) return [];
       const rows = await localDb.staff_accounts.toArray();
       return rows
         .map((d) => ({
@@ -312,11 +320,11 @@ export const subscribeToReserveTargets = (callback: (targets: ReserveTarget[]) =
   createReactiveSubscription(
     'reserve_targets',
     async () => {
-      const rows = await localDb.reserve_targets.toArray();
+      const rows = cloudActive() ? cloudItems<ReserveTarget>('reserve_targets') : await localDb.reserve_targets.toArray();
       if (rows.length === 0) return DEFAULT_RESERVE_TARGETS;
       return DEFAULT_RESERVE_TARGETS.map((def) => {
         const stored = rows.find((r) => r.id === def.id);
-        return stored ? { ...def, targetAmount: stored.targetAmount } : def;
+        return stored ? { ...def, targetAmount: stored.targetAmount, cloudRevision: stored.cloudRevision } : def;
       });
     },
     callback
@@ -327,6 +335,7 @@ export const subscribeToReserveTargets = (callback: (targets: ReserveTarget[]) =
 // ==========================================
 
 export const saveOrderToLocal = async (order: RevenueOrder): Promise<void> => {
+  if (cloudActive()) { await saveCloudItem('orders', normalizeOrder(order)); return; }
   await ensureInitialized();
   await localDb.orders.put(normalizeOrder(order));
   notifyTopic('orders');
@@ -339,30 +348,35 @@ export const bulkSaveOrdersToLocal = async (orders: RevenueOrder[]): Promise<voi
 };
 
 export const deleteOrderFromLocal = async (id: string): Promise<void> => {
+  if (cloudActive()) { await deleteCloudItem('orders',id); return; }
   await ensureInitialized();
   await localDb.orders.delete(id);
   notifyTopic('orders');
 };
 
 export const saveBizExpenseToLocal = async (expense: BusinessExpense): Promise<void> => {
+  if (cloudActive()) { await saveCloudItem('kas_keluar', expense); return; }
   await ensureInitialized();
   await localDb.kas_keluar.put({ ...expense, amount: Number(expense.amount) || 0 });
   notifyTopic('kas_keluar');
 };
 
 export const deleteBizExpenseFromLocal = async (id: string): Promise<void> => {
+  if (cloudActive()) { await deleteCloudItem('kas_keluar',id); return; }
   await ensureInitialized();
   await localDb.kas_keluar.delete(id);
   notifyTopic('kas_keluar');
 };
 
 export const savePrsExpenseToLocal = async (expense: PersonalExpense): Promise<void> => {
+  if (cloudActive()) { await saveCloudItem('jajan_keluar', expense); return; }
   await ensureInitialized();
   await localDb.jajan_keluar.put({ ...expense, amount: Number(expense.amount) || 0 });
   notifyTopic('jajan_keluar');
 };
 
 export const deletePrsExpenseFromLocal = async (id: string): Promise<void> => {
+  if (cloudActive()) { await deleteCloudItem('jajan_keluar',id); return; }
   await ensureInitialized();
   await localDb.jajan_keluar.delete(id);
   notifyTopic('jajan_keluar');
@@ -398,6 +412,7 @@ export const deleteStaffAccountFromLocal = async (id: string): Promise<boolean> 
 };
 
 export const saveReserveTargetToLocal = async (target: ReserveTarget): Promise<void> => {
+  if (cloudActive()) { await saveCloudItem('reserve_targets', target); return; }
   await ensureInitialized();
   await localDb.reserve_targets.put(target);
   notifyTopic('reserve_targets');
@@ -412,6 +427,7 @@ export const clearAllLedgerDataFromLocal = async (): Promise<{
   biz: number;
   prs: number;
 }> => {
+  if(cloudActive()) throw new Error('Reset penuh dinonaktifkan di Cloud.');
   await ensureInitialized();
   const [orders, biz, prs] = await Promise.all([
     localDb.orders.count(),
@@ -436,6 +452,7 @@ export const clearAllLedgerDataFromLocal = async (): Promise<{
 };
 
 export const createLocalBackupPayload = async (): Promise<LocalBackupPayload> => {
+  if (cloudActive()) { await refreshCloud(); if(!cloudActive()) throw new Error('Sesi cloud berakhir.'); return {app:'Markicu Financial Terminal', version:2, exportedAt:new Date().toISOString(), orders:cloudItems<RevenueOrder>('orders').map(cleanItem),kas_keluar:cloudItems<BusinessExpense>('kas_keluar').map(cleanItem),jajan_keluar:cloudItems<PersonalExpense>('jajan_keluar').map(cleanItem),staff_accounts:[],reserve_targets:cloudItems<ReserveTarget>('reserve_targets').map(cleanItem)}; }
   await ensureInitialized();
   const [orders, kas_keluar, jajan_keluar, staff_accounts, reserve_targets] = await Promise.all([
     localDb.orders.toArray(),
@@ -460,7 +477,8 @@ export const createLocalBackupPayload = async (): Promise<LocalBackupPayload> =>
 export const restoreLocalBackupPayload = async (
   payload: LocalBackupPayload,
   mode: 'replace' | 'merge' = 'replace'
-): Promise<{ orders: number; biz: number; prs: number; staff: number }> => {
+): Promise<{ orders: number; biz: number; prs: number; staff: number; skipped?: number }> => {
+  if (cloudActive()) {if(mode==='replace') throw new Error('Timpa penuh dinonaktifkan di Cloud. Gunakan impor gabungan.'); return importCloud(payload);}
   await ensureInitialized();
 
   const normalizedOrders = (payload.orders || []).map(normalizeOrder);

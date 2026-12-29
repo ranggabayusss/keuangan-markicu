@@ -38,3 +38,9 @@ Expose your local terminal (`http://localhost:5173`) temporarily for mobile test
   ```bash
   npm run expose:localtunnel
   ```
+
+## V5 Cloud Sync preview
+
+Cloud mode is opt-in and isolated from IndexedDB. Configure the public Supabase project URL and publishable key as Vercel **Preview** environment variables. Apply `supabase/migrations/20261230000100_markicu_cloud.sql` to a dedicated database. Create an owner account in Supabase Authentication (confirm email). Use the same account on both devices. Sessions are document-only, not persisted. Existing offline workspace is still available via Mode Lokal.
+
+Import an existing JSON backup from the laptop only after confirming counts. Cloud import skips any existing ID, including tombstones, and never imports old staff PINs. There is no replace/reset operation in Cloud. Export a cloud JSON snapshot after migration. Keep the source backup and original browser data unchanged. Cloud writes require a network connection; failed writes stay in the form and are not marked saved. Live changes use Realtime plus 5-second fetch fallback. Cloud workspace is restricted to the signed-in account by RLS. Existing local staff mode remains available; cloud staff membership/invites and durable offline outbox are not implemented in this preview. Do not merge or migrate production until cross-device validation and staff requirements are confirmed.
