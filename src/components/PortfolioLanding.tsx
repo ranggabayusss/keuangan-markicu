@@ -1,4 +1,5 @@
 import React from 'react';
+import {cloudConfigured} from '../services/cloudService';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -310,7 +311,7 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
                 className="markicu-primary w-full rounded-full px-5 py-3 font-semibold cursor-pointer">
                 {hasActiveSession ? 'Lanjutkan ke Dashboard' : 'Masuk ke Akun'}
               </button>
-              <p className="text-sm text-slate-500 dark:text-zinc-400">Penyimpanan lokal di perangkat</p>
+              <p className="text-sm text-slate-500 dark:text-zinc-400">{cloudConfigured ? 'Cloud Sync tersedia · data lama tetap lokal' : 'Penyimpanan lokal di perangkat'}</p>
             </SpotlightCard>
           </motion.div>
         </section>

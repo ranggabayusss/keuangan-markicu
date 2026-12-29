@@ -48,6 +48,7 @@ interface LocalBackupModalProps {
   staffCount: number;
   onNotify: (message: string) => void;
   isDemoMode?: boolean;
+  cloudMode?: boolean;
   demoBackupPayload?: LocalBackupPayload;
   onDemoRestore?: (payload: LocalBackupPayload, mode: 'replace' | 'merge') => {
     orders: number;
@@ -67,6 +68,7 @@ export function LocalBackupModal({
   staffCount,
   onNotify,
   isDemoMode = false,
+  cloudMode=false,
   demoBackupPayload,
   onDemoRestore,
 }: LocalBackupModalProps) {
@@ -110,7 +112,7 @@ export function LocalBackupModal({
       onNotify(
         isDemoMode
           ? 'Data dummy demo berhasil diunduh (.json)'
-          : 'Cadangan IndexedDB lokal berhasil diunduh (.json)'
+          : cloudMode ? 'Cadangan cloud berhasil diunduh (.json)' : 'Cadangan IndexedDB lokal berhasil diunduh (.json)'
       );
     } catch (err) {
       setStatusMessage({
@@ -162,15 +164,15 @@ export function LocalBackupModal({
     setStatusMessage(null);
 
     try {
-      const mode = isReplaceMode ? 'replace' : 'merge';
+      const mode = !cloudMode && isReplaceMode ? 'replace' : 'merge';
       const counts =
         isDemoMode && onDemoRestore
           ? onDemoRestore(preview.payload, mode)
           : await restoreLocalBackupPayload(preview.payload, mode);
-      const modeLabel = isReplaceMode ? 'Pulihkan Penuh (Timpa Semua)' : 'Gabungkan Data';
+      const modeLabel = cloudMode ? 'Gabungkan ke Cloud (ID lama tidak ditimpa)' : isReplaceMode ? 'Pulihkan Penuh (Timpa Semua)' : 'Gabungkan Data';
       const msg = isDemoMode
         ? `Simulasi impor demo (${modeLabel}): ${counts.orders} pesanan, ${counts.biz} kas keluar, ${counts.prs} uang jajan.`
-        : `Impor selesai melalui mode ${modeLabel}: ${counts.orders} pesanan, ${counts.biz} kas keluar, ${counts.prs} uang jajan.`;
+        : `Impor selesai melalui mode ${modeLabel}: ${counts.orders} pesanan, ${counts.biz} kas keluar, ${counts.prs} uang jajan.${cloudMode ? ` ${'skipped' in counts ? counts.skipped : 0} ID dilewati; PIN staf tetap lokal.` : ''}`;
       setStatusMessage({ type: 'success', text: msg });
       setPreview(null);
       setReplaceConfirmed(false);
@@ -212,10 +214,10 @@ export function LocalBackupModal({
           </div>
           <div>
             <h3 className="font-display font-semibold tracking-tight text-base text-slate-900 dark:text-white">
-              Cadangkan &amp; Pemulihan Data
+              {cloudMode ? 'Cadangan & Impor Cloud' : 'Cadangkan & Pemulihan Data'}
             </h3>
             <p className="text-xs text-slate-500 dark:text-zinc-400">
-              Snapshot lokal IndexedDB &bull; Mendukung file JSON, Excel, dan CSV
+              {cloudMode ? 'Impor non-destruktif ke Cloud · JSON, Excel, CSV' : 'Snapshot lokal IndexedDB · JSON, Excel, CSV'}
             </p>
           </div>
         </div>
@@ -294,7 +296,7 @@ export function LocalBackupModal({
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-slate-700 dark:text-zinc-200 flex items-center gap-1.5">
                     <Database className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                    MarkicuTerminalDB (IndexedDB)
+                    {cloudMode ? 'Markicu Cloud' : 'MarkicuTerminalDB (IndexedDB)'}
                   </span>
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300">
                     Aktif &bull; Lokal
@@ -337,7 +339,7 @@ export function LocalBackupModal({
                     Ekspor Snapshot JSON Lengkap
                   </div>
                   <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">
-                    Unduh seluruh isi IndexedDB (pesanan, biaya, akun staf &amp; target dana) ke dalam satu file{' '}
+                    {cloudMode ? 'Unduh transaksi dan target dana cloud ke satu file' : 'Unduh seluruh IndexedDB (pesanan, biaya, akun staf & target dana) ke satu file'}{' '}
                     <span className="font-semibold text-blue-700 dark:text-blue-300">.json</span> portabel.
                   </p>
                 </div>
@@ -523,11 +525,11 @@ export function LocalBackupModal({
                               <div className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
                                 {isReplaceMode
                                   ? 'Menghapus catatan IndexedDB lokal yang ada sebelum memulihkan file ini.'
-                                  : 'Mempertahankan data yang ada lalu menambah/memperbarui berdasarkan ID tanpa kehilangan data.'}
+                                  : cloudMode ? 'File hanya menambah ID baru; ID yang sudah ada (termasuk yang dihapus) tidak ditimpa. PIN staf tidak diunggah.' : 'Mempertahankan data yang ada lalu menambah/memperbarui berdasarkan ID tanpa kehilangan data.'}
                               </div>
                             </div>
 
-                            <SpringSwitch
+                            {!cloudMode && <SpringSwitch
                               id="switch-restore-mode"
                               checked={isReplaceMode}
                               onChange={(val) => {
@@ -537,7 +539,7 @@ export function LocalBackupModal({
                               ariaLabel="Ubah mode antara Gabungkan Data atau Timpa Semua Data"
                               activeColorClass="bg-rose-600 shadow-rose-500/30"
                               inactiveColorClass="bg-emerald-600 shadow-emerald-500/30"
-                            />
+                            />}
                           </div>
 
                           {/* Safety confirmation step for Full Restore */}
@@ -582,7 +584,7 @@ export function LocalBackupModal({
                           <CheckCircle2 className="w-4 h-4" />
                           <span>
                             {isProcessing
-                              ? 'Memulihkan ke IndexedDB...'
+                              ? cloudMode ? 'Mengimpor ke Cloud...' : 'Memulihkan ke IndexedDB...'
                               : isReplaceMode
                               ? 'Konfirmasi Timpa Semua Data'
                               : 'Konfirmasi Impor Gabungan'}

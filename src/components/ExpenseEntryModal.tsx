@@ -12,13 +12,13 @@ import {
 
 interface ExpenseEntryModalProps {
   isOpen: boolean;
-  onClose: () => void;
+  onClose: () => void | Promise<void>;
   defaultType?: 'business' | 'personal';
   existingExpenseToEdit?: BusinessExpense | PersonalExpense | null;
-  onSubmitBusinessExpense: (expense: BusinessExpense) => void;
-  onSubmitPersonalExpense: (expense: PersonalExpense) => void;
-  onUpdateBusinessExpense?: (expense: BusinessExpense) => void;
-  onUpdatePersonalExpense?: (expense: PersonalExpense) => void;
+  onSubmitBusinessExpense: (expense: BusinessExpense) => void | Promise<void>;
+  onSubmitPersonalExpense: (expense: PersonalExpense) => void | Promise<void>;
+  onUpdateBusinessExpense?: (expense: BusinessExpense) => void | Promise<void>;
+  onUpdatePersonalExpense?: (expense: PersonalExpense) => void | Promise<void>;
   businessBalance: number;
   personalBalance: number;
 }
@@ -79,7 +79,8 @@ export function ExpenseEntryModal({
   const projectedBalance =
     (expenseType === 'business' ? businessBalance : personalBalance) + originalAmount - numericAmount;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [saving,setSaving]=useState(false);
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!itemDescription.trim()) {
       setError('Keterangan pengeluaran wajib diisi');
@@ -90,37 +91,41 @@ export function ExpenseEntryModal({
       return;
     }
 
+    if(saving)return;setSaving(true);
+    try {
     if (isEditing && existingExpenseToEdit) {
       if (expenseType === 'business') {
         const updatedExp: BusinessExpense = {
           id: existingExpenseToEdit.id,
+          cloudRevision:existingExpenseToEdit.cloudRevision,
           date,
           itemDescription: itemDescription.trim(),
           category,
           amount: numericAmount,
         };
         if (onUpdateBusinessExpense) {
-          onUpdateBusinessExpense(updatedExp);
+          await onUpdateBusinessExpense(updatedExp);
         } else {
-          onSubmitBusinessExpense(updatedExp);
+          await onSubmitBusinessExpense(updatedExp);
         }
       } else {
         const updatedExp: PersonalExpense = {
           id: existingExpenseToEdit.id,
+          cloudRevision:existingExpenseToEdit.cloudRevision,
           date,
           itemDescription: itemDescription.trim(),
           amount: numericAmount,
         };
         if (onUpdatePersonalExpense) {
-          onUpdatePersonalExpense(updatedExp);
+          await onUpdatePersonalExpense(updatedExp);
         } else {
-          onSubmitPersonalExpense(updatedExp);
+          await onSubmitPersonalExpense(updatedExp);
         }
       }
     } else {
       const id = `EXP-${expenseType === 'business' ? 'B' : 'P'}-${crypto.randomUUID()}`;
       if (expenseType === 'business') {
-        onSubmitBusinessExpense({
+        await onSubmitBusinessExpense({
           id,
           date,
           itemDescription: itemDescription.trim(),
@@ -128,7 +133,7 @@ export function ExpenseEntryModal({
           amount: numericAmount,
         });
       } else {
-        onSubmitPersonalExpense({
+        await onSubmitPersonalExpense({
           id,
           date,
           itemDescription: itemDescription.trim(),
@@ -138,6 +143,7 @@ export function ExpenseEntryModal({
     }
 
     onClose();
+    } catch(e) {setError(e instanceof Error?e.message:'Gagal menyimpan biaya.');} finally {setSaving(false);}
   };
 
   return (
@@ -339,6 +345,7 @@ export function ExpenseEntryModal({
             whileTap={{ scale: 0.96 }}
             transition={SPRING_CARD}
             type="submit"
+            disabled={saving}
             id="btn-submit-expense"
             className="flex items-center gap-1.5 px-5 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-md shadow-rose-600/25 cursor-pointer"
           >

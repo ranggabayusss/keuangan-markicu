@@ -28,7 +28,7 @@ import {
 interface OrderEntryModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmitOrder: (order: RevenueOrder) => void;
+  onSubmitOrder: (order: RevenueOrder) => void | Promise<void>;
   existingOrderToEdit?: RevenueOrder | null;
   role?: UserRole;
 }
@@ -108,7 +108,8 @@ export function OrderEntryModal({
 
   const metrics = useMemo(() => calculateOrderMetrics(qty, totalRevenue), [qty, totalRevenue]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [saving,setSaving]=useState(false);
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!clientName.trim()) {
       setError('Nama pelanggan wajib diisi');
@@ -131,8 +132,10 @@ export function OrderEntryModal({
       return;
     }
 
-    const orderId = existingOrderToEdit ? existingOrderToEdit.id : `ORD-${Date.now()}`;
-    onSubmitOrder({
+    if(saving)return;setSaving(true);
+    const orderId = existingOrderToEdit ? existingOrderToEdit.id : `ORD-${crypto.randomUUID()}`;
+    try { await onSubmitOrder({
+      cloudRevision:existingOrderToEdit?.cloudRevision,
       id: orderId,
       date,
       clientName: clientName.trim() || 'Pelanggan',
@@ -147,6 +150,7 @@ export function OrderEntryModal({
       ...metrics,
     });
     onClose();
+    } catch(e) {setError(e instanceof Error?e.message:'Gagal menyimpan pesanan.');} finally {setSaving(false);}
   };
 
   return (
@@ -434,6 +438,7 @@ export function OrderEntryModal({
             whileTap={{ scale: 0.96 }}
             transition={SPRING_CARD}
             type="submit"
+            disabled={saving}
             id="btn-submit-order"
             className="flex items-center gap-1.5 px-5 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md shadow-blue-600/25 cursor-pointer"
           >

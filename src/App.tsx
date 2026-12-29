@@ -31,6 +31,8 @@ import { RoleSwitcherModal } from './components/RoleSwitcherModal';
 import { DailyLogExportModal } from './components/DailyLogExportModal';
 import { LocalBackupModal, BackupModalTab } from './components/LocalBackupModal';
 import { LoginModal } from './components/LoginModal';
+import {CloudLoginModal} from './components/CloudLoginModal';
+import {cloudConfigured, cloudActive, cloudItems, logoutCloud, subscribeCloudChanges, subscribeCloudStatus, refreshCloud} from './services/cloudService';
 import { StaffManagementModal } from './components/StaffManagementModal';
 import { PortfolioLanding } from './components/PortfolioLanding';
 import {
@@ -70,6 +72,7 @@ import {
   saveReserveTargetToLocal,
   clearAllLedgerDataFromLocal,
   createLocalBackupPayload,
+  refreshLedgerSubscribers,
 } from './services/dbService';
 
 const STORAGE_KEYS = {
@@ -131,6 +134,10 @@ export default function App() {
   const [currentUserName, setCurrentUserName] = useState('Pemilik');
   const [activeSessionId, setActiveSessionId] = useState('');
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [cloudMode,setCloudMode]=useState(false);
+  const [showCloudLogin,setShowCloudLogin]=useState(false);
+  const [cloudStatus,setCloudStatus]=useState('local');
+  const [cloudMessage,setCloudMessage]=useState('');
   const [showLanding, setShowLanding] = useState(true);
 
   const [isRoleModalOpen, setIsRoleModalOpen] = useState(false);
@@ -146,6 +153,8 @@ export default function App() {
     const lockRestoredPage = (event: PageTransitionEvent) => {
       if (!event.persisted) return;
       setIsAuthenticated(false);
+      if(cloudActive()) void logoutCloud().catch(()=>{});
+      setCloudMode(false);setShowCloudLogin(false);
       setActiveSessionId('');
       setIsLoginModalOpen(false);
       setShowLanding(true);
@@ -202,8 +211,15 @@ export default function App() {
     showToast(`Berhasil masuk sebagai ${userName} (${role === 'owner' ? 'Pemilik' : 'Staf'})`);
   };
 
+  const handleCloudSuccess=(name:string)=>{
+    // Start with cloud snapshot, never show or upload the device ledger automatically.
+    setRevenues(cloudItems<RevenueOrder>('orders'));setBusinessExpenses(cloudItems<BusinessExpense>('kas_keluar'));setPersonalExpenses(cloudItems<PersonalExpense>('jajan_keluar'));setStaffAccounts([]);setReserveTargets(DEFAULT_RESERVE_TARGETS);
+    setCloudMode(true);setCurrentRole('owner');setCurrentUserName(name);setActiveSessionId('');setActiveView('dashboard');setShowCloudLogin(false);setIsLoginModalOpen(false);setShowLanding(false);setIsAuthenticated(true);
+  };
   const handleLogout = async () => {
     const closingSession = activeSessionId;
+    const wasCloud=cloudActive();
+    if(wasCloud){setRevenues([]);setBusinessExpenses([]);setPersonalExpenses([]);setReserveTargets(DEFAULT_RESERVE_TARGETS);setStaffAccounts([]);void logoutCloud().catch(()=>{});setCloudMode(false);}
     setIsAuthenticated(false);
     setActiveSessionId('');
     setCurrentRole('owner');
@@ -217,7 +233,7 @@ export default function App() {
     setEditingOrder(null);
     setEditingExpense(null);
     setShowLanding(true);
-    setIsLoginModalOpen(true);
+    setShowCloudLogin(cloudConfigured);setIsLoginModalOpen(!cloudConfigured);
     if (closingSession) {
       try { await endSessionInLocal(closingSession); } catch { /* logout must not depend on audit writes */ }
     }
@@ -241,15 +257,17 @@ export default function App() {
     const unsubPrs = subscribeToPersonalExpenses(setPersonalExpenses);
     const unsubStaff = subscribeToStaffAccounts(setStaffAccounts);
     const unsubTargets = subscribeToReserveTargets(setReserveTargets);
+    const unsubCloud=subscribeCloudChanges(refreshLedgerSubscribers);
+    const unsubStatus=subscribeCloudStatus((state,message)=>{setCloudStatus(state);setCloudMessage(message||'');});
 
     return () => {
       unsubOrders();
       unsubBiz();
       unsubPrs();
       unsubStaff();
-      unsubTargets();
+      unsubTargets();unsubCloud();unsubStatus();
     };
-  }, []);
+  }, [cloudMode]);
 
   const [activeView, setActiveView] = useState<ActiveView>(() =>
     currentRole === 'staff' ? 'staff_workbench' : 'dashboard'
@@ -328,7 +346,7 @@ export default function App() {
         showToast(`Pesanan dummy ${id} dihapus`);
         return;
       }
-      await deleteOrderFromLocal(id);
+      try {await deleteOrderFromLocal(id);} catch(e){showToast(e instanceof Error?e.message:'Gagal menghapus.');return;}
       showToast(`Pesanan ${id} berhasil dihapus`);
     }
   };
@@ -343,7 +361,7 @@ export default function App() {
         showToast(`Pesanan dummy ${id} ditandai ${nextStatus === 'Paid' ? 'Lunas' : 'Menunggu Pembayaran'}`);
         return;
       }
-      await saveOrderToLocal(updated);
+      try {await saveOrderToLocal(updated);} catch(e){showToast(e instanceof Error?e.message:'Gagal menyimpan status.');return;}
       showToast(`Pesanan ${id} ditandai ${nextStatus === 'Paid' ? 'Lunas' : 'Menunggu Pembayaran'}`);
     }
   };
@@ -378,7 +396,7 @@ export default function App() {
         showToast('Catatan kas keluar dummy dihapus');
         return;
       }
-      await deleteBizExpenseFromLocal(id);
+      try {await deleteBizExpenseFromLocal(id);} catch(e){showToast(e instanceof Error?e.message:'Gagal menghapus.');return;}
       showToast('Catatan kas keluar berhasil dihapus');
     }
   };
@@ -413,7 +431,7 @@ export default function App() {
         showToast('Catatan uang jajan dummy dihapus');
         return;
       }
-      await deletePrsExpenseFromLocal(id);
+      try {await deletePrsExpenseFromLocal(id);} catch(e){showToast(e instanceof Error?e.message:'Gagal menghapus.');return;}
       showToast('Catatan uang jajan berhasil dihapus');
     }
   };
@@ -440,6 +458,7 @@ export default function App() {
   };
 
   const handleResetData = async () => {
+    if(cloudMode){showToast('Reset penuh tidak tersedia di mode Cloud.');return;}
     if (effectiveRole !== 'owner') return;
     if (isDemoMode) {
       setDemoRevenues([...INITIAL_REVENUE_ORDERS]);
@@ -486,10 +505,11 @@ export default function App() {
     }
     const payload = await createLocalBackupPayload();
     downloadFullBackupJson(payload);
-    showToast('Cadangan penuh IndexedDB (.json) berhasil diunduh');
+    showToast(cloudMode?'Cadangan cloud (.json) berhasil diunduh':'Cadangan penuh IndexedDB (.json) berhasil diunduh');
   };
 
   const handleSwitchRole = (newRole: UserRole) => {
+    if(cloudMode)return;
     if (isDemoMode) {
       setDemoRole(newRole);
       setActiveView(newRole === 'staff' ? 'staff_workbench' : 'dashboard');
@@ -511,7 +531,7 @@ export default function App() {
   const handleOpenAccountLoginFromLanding = () => {
     setIsDemoMode(false);
     setShowLanding(true);
-    setIsLoginModalOpen(true);
+    setShowCloudLogin(cloudConfigured);setIsLoginModalOpen(!cloudConfigured);
   };
 
   const handleContinueToDashboard = () => {
@@ -526,7 +546,7 @@ export default function App() {
 
   const handleBackToPortfolio = () => {
     setIsDemoMode(false);
-    setIsLoginModalOpen(false);
+    setIsLoginModalOpen(false);setShowCloudLogin(false);
     setShowLanding(true);
   };
 
@@ -641,15 +661,18 @@ export default function App() {
           currentUser={effectiveUser}
           theme={theme}
           onToggleTheme={setTheme}
-          onOpenRoleModal={() => setIsRoleModalOpen(true)}
+          onOpenRoleModal={() => {if(!cloudMode)setIsRoleModalOpen(true);}}
           onOpenExportModal={() => setIsExportModalOpen(true)}
           onOpenBackupModal={openBackupModal}
-          onOpenStaffModal={!isDemoMode ? () => setIsStaffModalOpen(true) : undefined}
+          onOpenStaffModal={!isDemoMode && !cloudMode ? () => setIsStaffModalOpen(true) : undefined}
           onLogout={isDemoMode ? handleBackToPortfolio : handleLogout}
+          cloudMode={cloudMode}
         />
 
         {/* Main Content */}
         <main className="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 pt-4 sm:pt-5 pb-24 sm:pb-10">
+          {cloudMode && <div className="glass-card rounded-2xl p-3 mb-4 flex flex-wrap items-center justify-between gap-2 text-xs" aria-live="polite"><div className="space-y-1"><div className="font-semibold">Cloud Sync · <span className={cloudStatus==='synced'?'text-emerald-600 dark:text-emerald-400':'text-amber-600 dark:text-amber-400'}>{cloudStatus==='synced'?'Tersinkron':cloudStatus==='syncing'?'Menyinkronkan…':cloudStatus==='offline'?'Offline':'Periksa koneksi'}</span></div><p className="text-zinc-500 dark:text-zinc-400">{cloudMessage||'Data cloud terpisah dari data lokal. Impor cadangan hanya jika sudah siap.'}</p></div><button onClick={()=>void refreshCloud().catch(()=>{})} className="glass-subcard rounded-full px-3 py-1.5">Sinkronkan</button></div>}
+
           {effectiveRole === 'staff' && (
             <StaffWorkbenchView
               orders={activeRevenues}
@@ -662,7 +685,7 @@ export default function App() {
                 setEditingOrder(order);
                 setIsOrderModalOpen(true);
               }}
-              onOpenRoleModal={() => setIsRoleModalOpen(true)}
+              onOpenRoleModal={() => {if(!cloudMode)setIsRoleModalOpen(true);}}
               onOpenExportModal={() => setIsExportModalOpen(true)}
               onOpenBackupModal={openBackupModal}
             />
@@ -672,6 +695,7 @@ export default function App() {
             <AnimatePresence mode="wait">
               {activeView === 'dashboard' && (
                 <ExecutiveDashboard
+                  cloudMode={cloudMode}
                   key="view-dashboard"
                   summary={summary}
                   revenues={activeRevenues}
@@ -691,7 +715,7 @@ export default function App() {
                   onNavigate={(view) => setActiveView(view)}
                   onOpenExportModal={() => setIsExportModalOpen(true)}
                   onOpenBackupModal={openBackupModal}
-                  onOpenStaffModal={!isDemoMode ? () => setIsStaffModalOpen(true) : undefined}
+                  onOpenStaffModal={!isDemoMode && !cloudMode ? () => setIsStaffModalOpen(true) : undefined}
                 />
               )}
 
@@ -887,7 +911,7 @@ export default function App() {
         )}
 
         <RoleSwitcherModal
-          isOpen={isRoleModalOpen}
+          isOpen={isRoleModalOpen && !cloudMode}
           onClose={() => setIsRoleModalOpen(false)}
           currentRole={effectiveRole}
           onSwitchRole={handleSwitchRole}
@@ -926,6 +950,7 @@ export default function App() {
           prsCount={activePersonalExpenses.length}
           staffCount={isDemoMode ? 0 : staffAccounts.length}
           onNotify={showToast}
+          cloudMode={cloudMode}
           isDemoMode={isDemoMode}
           demoBackupPayload={
             isDemoMode
@@ -975,7 +1000,7 @@ export default function App() {
         />
 
 
-        {!isDemoMode && effectiveRole === 'owner' && (
+        {!isDemoMode && !cloudMode && effectiveRole === 'owner' && (
           <StaffManagementModal
             isOpen={isStaffModalOpen}
             onClose={() => setIsStaffModalOpen(false)}
@@ -996,13 +1021,13 @@ export default function App() {
               <span className="text-slate-400">&bull;</span>
               <button
                 type="button"
-                onClick={() => setIsRoleModalOpen(true)}
+                onClick={() => {if(!cloudMode)setIsRoleModalOpen(true);}}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-zinc-800 font-semibold text-[11px] cursor-pointer"
               >
                 {effectiveRole === 'owner' ? (
                   <>
                     <Unlock className="w-3 h-3 text-emerald-500" />
-                    <span>{isDemoMode ? 'Mode Demo Pemilik' : 'Mode Pemilik'}</span>
+                    <span>{cloudMode ? 'Pemilik Cloud' : isDemoMode ? 'Mode Demo Pemilik' : 'Mode Pemilik'}</span>
                   </>
                 ) : (
                   <>
@@ -1012,7 +1037,7 @@ export default function App() {
                 )}
               </button>
 
-              {!isDemoMode && effectiveRole === 'owner' && (
+              {!isDemoMode && !cloudMode && effectiveRole === 'owner' && (
                 <button
                   id="btn-footer-staff-pins"
                   type="button"
@@ -1082,7 +1107,7 @@ export default function App() {
                     <span>JSON Cepat</span>
                   </button>
 
-                  <button
+                  {!cloudMode && <button
                     id="btn-reset-archive"
                     type="button"
                     onClick={handleResetData}
@@ -1091,7 +1116,7 @@ export default function App() {
                   >
                     <RotateCcw className={`w-3.5 h-3.5 ${isResetting ? 'animate-spin' : ''}`} />
                     <span>{isResetting ? 'Membersihkan...' : 'Reset Data'}</span>
-                  </button>
+                  </button>}
                 </>
               )}
 
@@ -1111,7 +1136,7 @@ export default function App() {
       )}
       </AnimatePresence>
         <LoginModal
-          isOpen={!isDemoMode && isLoginModalOpen}
+          isOpen={!isDemoMode && isLoginModalOpen && !showCloudLogin && !cloudMode}
           canDismiss={isAuthenticated}
           onClose={() => {
             if (isAuthenticated) setIsLoginModalOpen(false);
@@ -1127,6 +1152,7 @@ export default function App() {
           }}
         />
 
+        <CloudLoginModal open={showCloudLogin} onLogin={handleCloudSuccess} onLocal={()=>{setShowCloudLogin(false);setIsLoginModalOpen(true);}} onClose={handleBackToPortfolio}/>
     </MotionConfig>
   );
 }

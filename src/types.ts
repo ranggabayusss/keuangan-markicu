@@ -14,6 +14,7 @@ export interface ServiceCatalogItem {
 }
 
 export interface RevenueOrder {
+  cloudRevision?: number;
   id: string;
   date: string; // YYYY-MM-DD
   clientName: string;
@@ -33,6 +34,7 @@ export interface RevenueOrder {
 }
 
 export interface BusinessExpense {
+  cloudRevision?: number;
   id: string;
   date: string; // YYYY-MM-DD
   itemDescription: string;
@@ -41,6 +43,7 @@ export interface BusinessExpense {
 }
 
 export interface PersonalExpense {
+  cloudRevision?: number;
   id: string;
   date: string; // YYYY-MM-DD
   itemDescription: string;
@@ -71,6 +74,7 @@ export interface StaffAccount {
 }
 
 export interface ReserveTarget {
+  cloudRevision?: number;
   id: 'kas_reserve' | 'hpp_buffer' | 'jajan_cap';
   label: string;
   subtitle: string;
