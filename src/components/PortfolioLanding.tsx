@@ -2,11 +2,6 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
-  BarChart3,
-  ShieldCheck,
-  Database,
-  HardDriveUpload,
-  Smartphone,
   Sun,
   Moon,
   CheckCircle2,
@@ -88,59 +83,6 @@ const TECH_STACK = [
   'Vercel',
 ];
 
-const FEATURE_CARDS = [
-  {
-    id: 'executive-summary',
-    spanClass: 'lg:col-span-3',
-    icon: BarChart3,
-    iconColor: 'text-blue-600 dark:text-blue-400',
-    iconBg: 'bg-blue-50 dark:bg-blue-950/60 border-blue-200/80 dark:border-blue-800/70',
-    title: 'Ringkasan Eksekutif & Grafik Arus Kas',
-    description:
-      'Pemantauan saldo kas, pemasukan, dan pengeluaran secara real-time.',
-  },
-  {
-    id: 'role-access',
-    spanClass: 'lg:col-span-3',
-    icon: ShieldCheck,
-    iconColor: 'text-emerald-600 dark:text-emerald-400',
-    iconBg: 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200/80 dark:border-emerald-800/70',
-    title: 'Kontrol Akses Berbasis Peran',
-    description:
-      'Pemisahan tampilan antara Pemilik (kontrol penuh) dan Operasional Staf (pencatatan pesanan & verifikasi pembayaran).',
-  },
-  {
-    id: 'offline-first',
-    spanClass: 'lg:col-span-2',
-    icon: Database,
-    iconColor: 'text-violet-600 dark:text-violet-400',
-    iconBg: 'bg-violet-50 dark:bg-violet-950/60 border-violet-200/80 dark:border-violet-800/70',
-    title: 'Arsitektur Lokal Offline-First',
-    description:
-      'Data tersimpan aman langsung di perangkat menggunakan IndexedDB & LocalStorage tanpa biaya server.',
-  },
-  {
-    id: 'backup-restore',
-    spanClass: 'lg:col-span-2',
-    icon: HardDriveUpload,
-    iconColor: 'text-amber-600 dark:text-amber-400',
-    iconBg: 'bg-amber-50 dark:bg-amber-950/60 border-amber-200/80 dark:border-amber-800/70',
-    title: 'Cadangkan & Pulihkan Data',
-    description:
-      'Ekspor/impor .json, .xlsx, dan .csv lengkap dengan pratinjau validasi serta mode Smart Merge & Timpa Penuh.',
-  },
-  {
-    id: 'responsive-ui',
-    spanClass: 'lg:col-span-2',
-    icon: Smartphone,
-    iconColor: 'text-rose-600 dark:text-rose-400',
-    iconBg: 'bg-rose-50 dark:bg-rose-950/60 border-rose-200/80 dark:border-rose-800/70',
-    title: 'Responsif Desktop & Mobile',
-    description:
-      'Adaptasi tabel menjadi kartu transaksi di layar HP dengan navigasi bottom dock dan animasi transisi spring.',
-  },
-];
-
 const ARCHITECTURE_POINTS = [
   {
     number: '01',
@@ -215,7 +157,6 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
           >
             {[
               { href: '#ringkasan', label: 'Ringkasan' },
-              { href: '#fitur-utama', label: 'Fitur Utama' },
               { href: '#portofolio-markicu', label: 'Markicu IG' },
               { href: '#arsitektur', label: 'Arsitektur' },
               { href: '#tentang-pembuat', label: 'Tentang Pembuat' },
@@ -372,48 +313,6 @@ export const PortfolioLanding: React.FC<PortfolioLandingProps> = ({
               <p className="text-sm text-slate-500 dark:text-zinc-400">Penyimpanan lokal di perangkat</p>
             </SpotlightCard>
           </motion.div>
-        </section>
-
-        {/* 3. Sorotan Fitur Utama (Bento Grid — 5 Cards) */}
-        <section id="fitur-utama" className="scroll-mt-24 flex flex-col gap-6 pt-2 sm:pt-4">
-          <AnimatedContent>
-            <div className="space-y-2 max-w-2xl">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                Sorotan Fitur Utama
-              </div>
-              <h2 className="font-display font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white tracking-tight">
-                Dirancang untuk Kecepatan Kasir &amp; Ketelitian Pemilik
-              </h2>
-              <p className="text-sm text-slate-600 dark:text-zinc-400">
-                Lima pilar fungsional yang memastikan pencatatan operasional harian tetap akurat, aman, dan mudah diaudit.
-              </p>
-            </div>
-          </AnimatedContent>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
-            {FEATURE_CARDS.map((card, idx) => {
-              const Icon = card.icon;
-              return (
-                <AnimatedContent key={card.id} delay={idx * 0.05} className={card.spanClass}>
-                  <SpotlightCard className="glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 h-full">
-                    <div
-                      className={`w-11 h-11 rounded-2xl border flex items-center justify-center ${card.iconBg} ${card.iconColor}`}
-                    >
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <div className="space-y-1.5">
-                      <h3 className="font-display font-semibold text-base sm:text-lg text-slate-900 dark:text-white">
-                        {card.title}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
-                        {card.description}
-                      </p>
-                    </div>
-                  </SpotlightCard>
-                </AnimatedContent>
-              );
-            })}
-          </div>
         </section>
 
         {/* 3B. Portofolio Brand Instagram: @markicu.shoes */}
