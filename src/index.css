@@ -466,17 +466,17 @@ body {
 }
 
 :root {
-  --markicu-chart-in: #262626;
-  --markicu-chart-out: #b0b0b0;
-  --markicu-chart-stripe: #686868;
+  --markicu-chart-in: #16a34a;
+  --markicu-chart-out: #ef4444;
+  --markicu-chart-stripe: #b91c1c;
   --markicu-chart-tick: #666666;
   --markicu-chart-grid: #d5d5d5;
   --markicu-chart-cursor: rgba(70,70,70,.08);
 }
 .dark {
-  --markicu-chart-in: #ededed;
-  --markicu-chart-out: #575757;
-  --markicu-chart-stripe: #b7b7b7;
+  --markicu-chart-in: #34d399;
+  --markicu-chart-out: #f87171;
+  --markicu-chart-stripe: #b91c1c;
   --markicu-chart-tick: #b7b7b7;
   --markicu-chart-grid: #444444;
   --markicu-chart-cursor: rgba(220,220,220,.09);
@@ -535,3 +535,16 @@ canvas, svg { filter: grayscale(1); }
   #order-modal-card, #expense-modal-card { max-height: calc(100dvh - 1.5rem); }
   #chart-cashflow-bars { min-width: 0; }
 }
+
+/* V4.3 — semantic accents on an otherwise monochrome UI. */
+#chart-cashflow-bars svg, .markicu-paid svg, .markicu-pending svg { filter: none; }
+.markicu-paid, .markicu-income-chip { background: #dcfce7; color: #166534; border-color: #86efac; }
+.markicu-pending { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+.markicu-expense-chip { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+.markicu-income-text { color: #166534; }
+.markicu-expense-text { color: #b91c1c; }
+.dark .markicu-paid, .dark .markicu-income-chip { background: #123524; color: #86efac; border-color: #287a48; }
+.dark .markicu-pending { background: #432d08; color: #fde68a; border-color: #a16207; }
+.dark .markicu-expense-chip { background: #411b20; color: #fca5a5; border-color: #b91c1c; }
+.dark .markicu-income-text { color: #86efac; }
+.dark .markicu-expense-text { color: #fca5a5; }

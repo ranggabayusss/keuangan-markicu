@@ -110,15 +110,7 @@ export default function App() {
     }
   }, [theme]);
 
-  const [currentRole, setCurrentRole] = useState<UserRole>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEYS.ROLE);
-      if (saved === 'staff' || saved === 'owner') return saved;
-    } catch {
-      // ignore
-    }
-    return 'owner';
-  });
+  const [currentRole, setCurrentRole] = useState<UserRole>('owner');
 
   const [ownerPin, setOwnerPin] = useState<string>(() => {
     try {
@@ -134,61 +126,44 @@ export default function App() {
   const [reserveTargets, setReserveTargets] = useState<ReserveTarget[]>(DEFAULT_RESERVE_TARGETS);
   const [isStaffModalOpen, setIsStaffModalOpen] = useState(false);
 
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(STORAGE_KEYS.AUTH) === 'true';
-    } catch {
-      return false;
-    }
-  });
-
-  const [currentUserName, setCurrentUserName] = useState<string>(() => {
-    try {
-      const savedUser = localStorage.getItem(STORAGE_KEYS.USER);
-      if (!savedUser || savedUser === 'Owner' || savedUser === 'Owner / Lead Executive') {
-        return 'Pemilik';
-      }
-      return savedUser;
-    } catch {
-      return 'Pemilik';
-    }
-  });
-
-  const [activeSessionId, setActiveSessionId] = useState<string>(() => {
-    try {
-      return localStorage.getItem(STORAGE_KEYS.SESSION) || '';
-    } catch {
-      return '';
-    }
-  });
-
-  const [isLoginModalOpen, setIsLoginModalOpen] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(STORAGE_KEYS.AUTH) !== 'true';
-    } catch {
-      return true;
-    }
-  });
-
-  const [showLanding, setShowLanding] = useState<boolean>(() => {
-    try {
-      const authed = localStorage.getItem(STORAGE_KEYS.AUTH) === 'true';
-      const enteredThisTab = sessionStorage.getItem('markicu_entered_app_v1') === 'true';
-      return !(authed && enteredThisTab);
-    } catch {
-      return true;
-    }
-  });
+  // Authentication belongs only to this running document; never restore a previous login.
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [currentUserName, setCurrentUserName] = useState('Pemilik');
+  const [activeSessionId, setActiveSessionId] = useState('');
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [showLanding, setShowLanding] = useState(true);
 
   const [isRoleModalOpen, setIsRoleModalOpen] = useState(false);
 
   useEffect(() => {
+    // Remove only obsolete authentication keys from earlier versions. Leave PIN, theme and IndexedDB untouched.
     try {
-      localStorage.setItem(STORAGE_KEYS.ROLE, currentRole);
+      [STORAGE_KEYS.AUTH, STORAGE_KEYS.ROLE, STORAGE_KEYS.USER, STORAGE_KEYS.SESSION].forEach(key => localStorage.removeItem(key));
+      sessionStorage.removeItem('markicu_entered_app_v1');
     } catch {
-      // ignore
+      // Storage may be blocked; in-memory authentication still starts logged out.
     }
-  }, [currentRole]);
+    const lockRestoredPage = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      setIsAuthenticated(false);
+      setActiveSessionId('');
+      setIsLoginModalOpen(false);
+      setShowLanding(true);
+      setCurrentRole('owner');
+      setCurrentUserName('Pemilik');
+      setIsRoleModalOpen(false);
+      setIsStaffModalOpen(false);
+      setIsOrderModalOpen(false);
+      setIsExpenseModalOpen(false);
+      setIsExportModalOpen(false);
+      setIsBackupModalOpen(false);
+      setEditingOrder(null);
+      setEditingExpense(null);
+    };
+    // Also lock a document restored from the browser back/forward cache.
+    window.addEventListener('pageshow', lockRestoredPage);
+    return () => window.removeEventListener('pageshow', lockRestoredPage);
+  }, []);
 
   useEffect(() => {
     try {
@@ -205,19 +180,8 @@ export default function App() {
     setIsLoginModalOpen(false);
     setShowLanding(false);
 
-    const sessionId =
-      activeSessionId || `SES-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
+    const sessionId = `SES-${crypto.randomUUID()}`;
     setActiveSessionId(sessionId);
-
-    try {
-      localStorage.setItem(STORAGE_KEYS.AUTH, 'true');
-      localStorage.setItem(STORAGE_KEYS.ROLE, role);
-      localStorage.setItem(STORAGE_KEYS.USER, userName);
-      localStorage.setItem(STORAGE_KEYS.SESSION, sessionId);
-      sessionStorage.setItem('markicu_entered_app_v1', 'true');
-    } catch {
-      // ignore
-    }
 
     setActiveView(role === 'staff' ? 'staff_workbench' : 'dashboard');
 
@@ -239,17 +203,24 @@ export default function App() {
   };
 
   const handleLogout = async () => {
-    if (activeSessionId) {
-      await endSessionInLocal(activeSessionId);
-    }
+    const closingSession = activeSessionId;
     setIsAuthenticated(false);
-    try {
-      localStorage.setItem(STORAGE_KEYS.AUTH, 'false');
-    } catch {
-      // ignore
-    }
+    setActiveSessionId('');
+    setCurrentRole('owner');
+    setCurrentUserName('Pemilik');
+    setIsRoleModalOpen(false);
+    setIsStaffModalOpen(false);
+    setIsOrderModalOpen(false);
+    setIsExpenseModalOpen(false);
+    setIsExportModalOpen(false);
+    setIsBackupModalOpen(false);
+    setEditingOrder(null);
+    setEditingExpense(null);
+    setShowLanding(true);
     setIsLoginModalOpen(true);
-    showToast('Sesi ditutup. Silakan pilih hak akses kembali.');
+    if (closingSession) {
+      try { await endSessionInLocal(closingSession); } catch { /* logout must not depend on audit writes */ }
+    }
   };
 
   const [revenues, setRevenues] = useState<RevenueOrder[]>([]);
@@ -528,11 +499,6 @@ export default function App() {
     const nextUserName = newRole === 'staff' ? 'Operator Shift' : 'Pemilik';
     setCurrentRole(newRole);
     setCurrentUserName(nextUserName);
-    try {
-      localStorage.setItem(STORAGE_KEYS.USER, nextUserName);
-    } catch {
-      // ignore
-    }
     if (newRole === 'staff') {
       setActiveView('staff_workbench');
       showToast('Tampilan dikunci ke mode Staf Operasional');
@@ -544,33 +510,22 @@ export default function App() {
 
   const handleOpenAccountLoginFromLanding = () => {
     setIsDemoMode(false);
-    try {
-      sessionStorage.setItem('markicu_entered_app_v1', 'true');
-    } catch {
-      // ignore
-    }
-    setShowLanding(false);
+    setShowLanding(true);
     setIsLoginModalOpen(true);
   };
 
   const handleContinueToDashboard = () => {
-    setIsDemoMode(false);
-    try {
-      sessionStorage.setItem('markicu_entered_app_v1', 'true');
-    } catch {
-      // ignore
+    if (!isAuthenticated) {
+      handleOpenAccountLoginFromLanding();
+      return;
     }
+    setIsDemoMode(false);
     setShowLanding(false);
     setIsLoginModalOpen(false);
   };
 
   const handleBackToPortfolio = () => {
     setIsDemoMode(false);
-    try {
-      sessionStorage.removeItem('markicu_entered_app_v1');
-    } catch {
-      // ignore
-    }
     setIsLoginModalOpen(false);
     setShowLanding(true);
   };
@@ -578,7 +533,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <AnimatePresence mode="wait">
-        {showLanding ? (
+        {showLanding || !isAuthenticated ? (
           <PortfolioLanding
             key="view-portfolio-landing"
             theme={theme}
@@ -594,7 +549,6 @@ export default function App() {
             key="view-terminal-app"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
             className="min-h-screen flex flex-col bg-[#F4F4F4] dark:bg-[#090909] text-slate-900 dark:text-zinc-100 transition-colors duration-300"
           >
@@ -1020,22 +974,6 @@ export default function App() {
           }}
         />
 
-        <LoginModal
-          isOpen={!isDemoMode && (isLoginModalOpen || !isAuthenticated)}
-          canDismiss={isAuthenticated}
-          onClose={() => {
-            if (isAuthenticated) setIsLoginModalOpen(false);
-          }}
-          onBackToPortfolio={handleBackToPortfolio}
-          currentRole={currentRole}
-          ownerPin={ownerPin}
-          staffAccounts={staffAccounts}
-          onLoginSuccess={handleLoginSuccess}
-          onUpdateOwnerPin={(newPin) => {
-            setOwnerPin(newPin);
-            showToast('PIN Keamanan Pemilik berhasil diperbarui');
-          }}
-        />
 
         {!isDemoMode && effectiveRole === 'owner' && (
           <StaffManagementModal
@@ -1172,6 +1110,23 @@ export default function App() {
       </motion.div>
       )}
       </AnimatePresence>
+        <LoginModal
+          isOpen={!isDemoMode && isLoginModalOpen}
+          canDismiss={isAuthenticated}
+          onClose={() => {
+            if (isAuthenticated) setIsLoginModalOpen(false);
+          }}
+          onBackToPortfolio={handleBackToPortfolio}
+          currentRole={currentRole}
+          ownerPin={ownerPin}
+          staffAccounts={staffAccounts}
+          onLoginSuccess={handleLoginSuccess}
+          onUpdateOwnerPin={(newPin) => {
+            setOwnerPin(newPin);
+            showToast('PIN Keamanan Pemilik berhasil diperbarui');
+          }}
+        />
+
     </MotionConfig>
   );
 }

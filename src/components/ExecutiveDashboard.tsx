@@ -654,10 +654,10 @@ export function ExecutiveDashboard({
                 <h3 className="font-display font-semibold tracking-tight text-lg text-slate-900 dark:text-white">
                   Grafik Arus Kas
                 </h3>
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 tabular-nums-pro">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold markicu-income-chip tabular-nums-pro">
                   +{formatRupiah(periodCashflowTotals.income)}
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 tabular-nums-pro">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold markicu-expense-chip tabular-nums-pro">
                   -{formatRupiah(periodCashflowTotals.expense)}
                 </span>
               </div>
@@ -845,8 +845,8 @@ export function ExecutiveDashboard({
                   <div
                     className={`text-sm font-semibold tabular-nums-pro ${
                       act.type === 'revenue'
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : 'text-rose-600 dark:text-rose-400'
+                        ? 'markicu-income-text'
+                        : 'markicu-expense-text'
                     }`}
                   >
                     {act.amount > 0 ? `+${formatRupiah(act.amount)}` : formatRupiah(act.amount)}
@@ -858,9 +858,9 @@ export function ExecutiveDashboard({
                     <span
                       className={`px-2 py-0.5 rounded-full text-[9px] font-semibold uppercase ${
                         act.status === 'Paid'
-                          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                          ? 'markicu-paid'
                           : act.status === 'Pending'
-                          ? 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
+                          ? 'markicu-pending'
                           : 'bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300'
                       }`}
                     >
